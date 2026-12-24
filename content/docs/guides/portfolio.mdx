@@ -2,18 +2,29 @@
 title: Portfolio and PnL
 description: Everything an account holds, and how its trades have done.
 icon: ChartPie
+open: Open Portfolio
+openUrl: https://trade.qrdx.org/portfolio
 ---
 
 [trade.qrdx.org/portfolio](https://trade.qrdx.org/portfolio) shows the account you trade as: your wallet account, or the [sub-account](/docs/guides/sub-accounts) or vault you have chosen, named in the header. Add `?address=` with a `0xPQ…`, `0xSUBA…` or `0xUVLT…` address to view any account read-only (the explorer links there from every account page).
 
-## What it shows
+## Six views
 
-- **Account value**: every token balance (including what is escrowed in open orders) and perps equity, valued in USD.
-- **Total PnL**: realized plus open, with the win rate and volume traded.
-- **Profit and loss chart**: PnL over 24 hours, 7 days, 30 days or everything recorded, with a step at each trade, realized and open together. Spot buys and sells are marked on the line (an up arrow for a buy, a down arrow for a sell); hover one for what was traded and at what price. A dashed segment runs to *now*, with open positions at the current price.
-- **Allocation**: each holding's USD value and share.
-- **PnL by market**: trades, volume, realized and open PnL, position and average price per market. A negative position is marked **net sold**.
-- **Balances, open orders, liquidity positions, perps positions and orders**, with cancel and edit buttons for your own orders.
+Each view has its own address, so you can link to one and the Back button works.
+
+| View | What it answers |
+| --- | --- |
+| **Overview** | What is it all worth, how has it done, what is open, and what happened last |
+| **Holdings** | Which coins, staked QRDX and liquidity positions, and how much of the total each one is |
+| **Open** | Perps positions, spot holdings, resting orders and triggers, with what each stands to make or lose. Yours can be changed or cancelled here |
+| **Performance** | Which markets made and lost money, the win rate, and a calendar of every day's result |
+| **Activity** | Every trade and order, by day |
+| **Account** | Fees and volume, a referral code, trading keys, and the dead man's switch |
+
+- **The total** is tokens, liquidity with its uncollected fees, perps equity and staked QRDX, at today's prices. A coin without a price is left out, and the page says how many were. Vault deposits and NFTs are not in it.
+- **The profit and loss line** steps at each trade and is dashed from the last one to now. Point at it for the moment and the amount.
+- **The calendar** counts a trade on the day it closed, in your time zone. Press a day to see what happened on it.
+- **Hide amounts** blurs every figure, for when somebody is looking over your shoulder.
 
 ## Exports
 
@@ -26,6 +37,7 @@ The chain keeps every trade, so PnL is rebuilt from the account's fills:
 
 - **Spot**: the account's own trades, both order-book fills and pool swaps, read from the node's trading history. Each market is read the way the site shows it (QRDX/USDC, not USDC/QRDX) and kept on an **average-cost** basis in its quote token: buying adds to the position at its price, and selling realizes (sell price − average cost) × amount.
 - **Selling coins you held before** (or received by transfer) is measured against having kept them: the position goes negative, its open PnL is what you sold for minus what those coins are worth now, and buying them back realizes it. Selling 100 QRDX at 818 USDC with the pool now at 817 shows about +100 USDC.
+- **What you hold** on a market is what you bought there and haven't sold since, at its average cost. Coins you sold that came from elsewhere are counted apart, so they never hide a coin you bought.
 - What is still open is marked at the pool's current price, or the last trade where there is no pool.
 - **Perps**: the profit or loss the clearinghouse realized on each fill, in collateral units, plus open positions' unrealized PnL at the mark price.
 

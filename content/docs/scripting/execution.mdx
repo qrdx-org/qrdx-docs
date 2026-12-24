@@ -1,0 +1,54 @@
+---
+title: How a script runs
+description: Bar by bar, oldest first, and always one bar behind when it trades. Step through it.
+icon: Milestone
+---
+
+Your script doesn't see the chart. It sees one bar, then the next. This is a seven-line strategy on real hourly bars. Press play, or step to where the averages cross.
+
+<BarStepper />
+
+On each bar, in this order:
+
+1. **Last bar's signal is filled** at this bar's open.
+2. **The stop and the target are checked** against this bar's high and low.
+3. **Your lines run**, top to bottom, with this bar's prices.
+4. Anything they signal waits for the next bar.
+
+## Why it fills on the next bar
+
+A rule like `close > sma(close, 20)` needs to know the close. By the time you know it, the bar is over and that price is gone. So the test buys at the first price you could really have had: the open of the bar after.
+
+This is the most common way a test flatters itself, and here it can't be turned off. A script can never see a later bar. `close[-1]` is an error.
+
+## The forming bar
+
+The newest bar on a live chart isn't finished. A script runs on it, so its lines reach the current price, but:
+
+- `buy`, `sell` and `exit` are ignored until the bar closes.
+- `alert` waits for the close as well.
+- What is drawn on it, marks included, can still change with the price.
+
+That is why a signal never appears and then vanishes. Once it is on the chart, it stays, as long as you don't change the script or its settings.
+
+## What is remembered
+
+| Written | On the next bar |
+| --- | --- |
+| `x = …` | Worked out again. Its older values are `x[1]`, `x[2]`… |
+| `var x = …` | Keeps its value until a line changes it |
+| `ema(…)`, `highest(…)`… | Each keeps what it needs, for each place it is written |
+
+Everything starts over when the script runs again: when you edit it, change a setting, or a new price arrives. Nothing is kept from an earlier run, so the same script on the same bars always gives the same answer.
+
+## The first bars
+
+`sma(close, 50)` has no value until the fiftieth bar. Until then it is `na`, comparisons with it are false, and nothing signals. `ema`, `rma`, `rsi`, `atr` and `macd` also wait for their length, starting from a plain average of those first bars.
+
+A chart holds a few hundred bars, so a 400-bar average leaves little to test on. Results say how many bars they used.
+
+## Different markets, different bars
+
+- **BTC, ETH and SOL perps** can show the coin's price from outside exchanges, labelled **Index**. That is what the examples here run on.
+- **Other markets** are charted from their own trades on QRDX. While nothing trades, the price hasn't moved, so the bars are flat with no volume. A quiet market is full of them, and averages, ATR and RSI all go still. Check `volume > 0` if your rule needs a real trade.
+- **Tick charts** make a bar of every so many trades. Their bars are not even in time, which is the point of them. `time` is still when each one opened.

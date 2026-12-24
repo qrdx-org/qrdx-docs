@@ -1,12 +1,17 @@
 {
+  "title": "Concepts",
+  "root": true,
   "icon": "Lightbulb",
   "pages": [
+    "---Accounts---",
     "post-quantum",
     "accounts",
     "transactions-and-fees",
+    "---Markets---",
     "native-tokens",
     "exchange",
     "perpetuals",
+    "---The chain---",
     "consensus"
   ]
 }

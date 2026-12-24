@@ -7,7 +7,8 @@ import { lucideIconsPlugin } from 'fumadocs-core/source/plugins/lucide-icons';
 const docs = defineDocs({
   dir: 'content/docs',
   docs: {
-    schema: pageSchema,
+    // `open` + `openUrl`: the page's subject, one click away ("Open Spot" → trade.qrdx.org/trade).
+    schema: pageSchema.extend({ open: pageSchema.shape.description, openUrl: pageSchema.shape.description }),
     postprocess: {
       includeProcessedMarkdown: true,
     },

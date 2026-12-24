@@ -2,6 +2,8 @@
 title: Trade API
 description: "trade.qrdx.org's read-only API: markets oriented by pair, USD prices, accounts and PnL."
 icon: ChartLine
+open: Open Trade
+openUrl: https://trade.qrdx.org
 ---
 
 A read-only API over the native exchange. It serves trade.qrdx.org and anyone else: no key, CORS open.
@@ -69,6 +71,7 @@ A read-only API over the native exchange. It serves trade.qrdx.org and anyone el
 
 - **Spot** is replayed from the account's own trades (`history_getTrades`: book fills and pool swaps, up to 5,000), each market oriented as `/trade/{base}/{quote}` shows it, on a signed average-cost basis in the quote token (`unit`). Selling more than was bought leaves `position` negative, measured against holding those coins and realized when they are bought back. Open positions are marked at `last`, the pool price where there is a pool.
 - **Perps** use the PnL the clearinghouse realized on each fill (`perp_getEvents`), in collateral units (`perpUnit`), plus unrealized PnL at mark.
+- `markets[].held` (spot; `null` when nothing is left) is what the account bought on that market and hasn't sold since: `size`, `avgCost`, `unrealized` at the last price, and `realized`. Coins it sold that came from elsewhere are counted in `position`, never against `held`.
 - `series` has a point at each spot trade and perps realization: `realizedUsd` so far, and `pnlUsd` with open spot positions added. `trades` lists the newest 300 spot trades (`time`, `market`, `side`, `amount`, `price`, `base`, `quote`) for chart markers.
 - USD values use today's prices; markets whose quote has no USD price are listed in `totals.unpriced`. `window.truncated` says whether history was cut off.
 

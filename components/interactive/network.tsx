@@ -8,6 +8,9 @@
  */
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Check, ChevronDown } from 'lucide-react';
+import { Popover, PopoverContent, PopoverTrigger } from 'fumadocs-ui/components/ui/popover';
+import { cn } from '@/lib/cn';
 
 export type NetworkId = 'testnet' | 'local' | 'custom';
 
@@ -121,29 +124,72 @@ export function useNetwork(): Ctx {
   return v;
 }
 
-/** A compact network switch for a playground's header. */
+/** A compact network switch for a playground's header: every playground on the site follows it. */
 export function NetworkPicker() {
   const { network, customUrl, select } = useNetwork();
+  const [open, setOpen] = useState(false);
+  const [url, setUrl] = useState('');
+  const [bad, setBad] = useState(false);
+  const pick = (id: NetworkId, u?: string) => {
+    select(id, u);
+    setOpen(false);
+  };
+  const tryUrl = () => {
+    try {
+      const u = new URL((url || customUrl).trim());
+      if (!/^https?:$/.test(u.protocol)) throw 0;
+      pick('custom', u.href.replace(/\/$/, ''));
+    } catch {
+      setBad(true);
+    }
+  };
+  const row = (id: NetworkId, label: string, text: string) => (
+    <button type="button" onClick={() => pick(id)} className="flex w-full items-center justify-between gap-4 rounded-lg px-3 py-2 text-left transition-colors hover:bg-foreground/[0.06]">
+      <span>
+        <span className="block text-[13px] font-medium">{label}</span>
+        <span className="block font-mono text-[11px] text-muted-foreground">{text}</span>
+      </span>
+      {network.id === id && <Check className="h-3.5 w-3.5" />}
+    </button>
+  );
   return (
-    <label className="inline-flex items-center gap-1.5 text-xs text-fd-muted-foreground">
-      <span className={`h-1.5 w-1.5 rounded-full ${network.id === 'testnet' ? 'bg-bid' : 'bg-warn'}`} />
-      <select
-        aria-label="Network"
-        value={network.id}
-        onChange={(e) => {
-          const v = e.target.value as NetworkId;
-          if (v === 'custom') {
-            const url = window.prompt('Node URL (REST base; JSON-RPC is <url>/rpc)', customUrl || 'http://127.0.0.1:3007');
-            if (url) select('custom', url);
-          } else select(v);
-        }}
-        className="cursor-pointer rounded-md border border-fd-border bg-fd-background px-1.5 py-0.5 text-xs text-fd-foreground outline-none hover:bg-fd-accent"
-      >
-        <option value="testnet">Testnet</option>
-        <option value="local">Local node</option>
-        <option value="custom">{network.id === 'custom' ? network.label : 'Custom…'}</option>
-      </select>
-    </label>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger className="press inline-flex h-7 max-w-40 items-center gap-1.5 rounded-md px-2 text-xs text-muted-foreground hover:bg-foreground/[0.07] hover:text-foreground" aria-label={`Network: ${network.label}`}>
+        <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', network.id === 'testnet' ? 'bg-bid' : 'bg-warn')} />
+        <span className="truncate">{network.label}</span>
+        <ChevronDown className={cn('h-3 w-3 shrink-0 transition-transform duration-300 ease-out-expo', open && 'rotate-180')} />
+      </PopoverTrigger>
+      <PopoverContent align="end" className="menu w-72 p-1.5 text-popover-foreground">
+        <p className="px-3 pb-1.5 pt-2 font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted-foreground">Run examples against</p>
+        {row('testnet', 'Testnet', 'test.qrdx.org')}
+        {row('local', 'A node on this computer', '127.0.0.1:3007')}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            tryUrl();
+          }}
+          className="mt-1.5 border-t px-3 pb-2 pt-3"
+        >
+          <label className="text-[13px] font-medium" htmlFor="node-url">
+            Another node
+          </label>
+          <span className="mt-1.5 flex gap-1.5">
+            <input
+              id="node-url"
+              value={url}
+              onChange={(e) => (setUrl(e.target.value), setBad(false))}
+              placeholder={customUrl || 'https://node.example'}
+              spellCheck={false}
+              className={cn('field h-8 min-w-0 flex-1 px-2.5 font-mono text-[12px] outline-none', bad && 'border-ask/60')}
+            />
+            <button type="submit" className="press h-8 rounded-full bg-primary px-3 text-xs font-medium text-primary-foreground">
+              Use
+            </button>
+          </span>
+          <span className={cn('mt-1.5 block text-[11px]', bad ? 'text-ask' : 'text-muted-foreground')}>{bad ? 'That is not a web address.' : 'Its base address. JSON-RPC is read at /rpc.'}</span>
+        </form>
+      </PopoverContent>
+    </Popover>
   );
 }
 

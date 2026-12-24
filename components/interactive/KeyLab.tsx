@@ -60,20 +60,20 @@ export function KeyLab() {
           .replace(/^./, (c) => c.toUpperCase()) + '.';
 
   return (
-    <div className="not-prose my-6 overflow-hidden rounded-xl border border-fd-border bg-fd-card">
-      <div className="flex items-center justify-between gap-3 border-b border-fd-border px-3 py-2 text-xs">
+    <div className="not-prose my-6 overflow-hidden rounded-xl border bg-card">
+      <div className="flex h-11 items-center justify-between gap-3 border-b pl-4 pr-2 text-[13px]">
         <span className="inline-flex items-center gap-2 font-medium">
           <KeyRound className="h-3.5 w-3.5" /> ML-DSA-65, in your browser
         </span>
-        <button type="button" onClick={fresh} className="inline-flex items-center gap-1.5 rounded-md border border-fd-border px-2 py-1 hover:bg-fd-accent">
+        <button type="button" onClick={fresh} className="press inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-xs font-medium hover:border-foreground/40">
           <RotateCcw className="h-3 w-3" /> New key
         </button>
       </div>
 
-      <div className="space-y-5 p-4">
-        <p className="text-[11px] text-fd-muted-foreground">One dot per byte, larger for larger values; the classic key and signature beside them are to the same scale.</p>
+      <div className="space-y-6 p-4 sm:p-5">
+        <p className="text-[12px] text-muted-foreground">One dot per byte, larger for larger values; the classic key and signature beside them are to the same scale.</p>
         <div>
-          <div className="text-[11px] text-fd-muted-foreground">Its address: keccak-256 of the public key, the first 32 bytes, checksummed</div>
+          <div className="text-[12px] text-muted-foreground">Its address: keccak-256 of the public key, the first 32 bytes, checksummed</div>
           <div className="mt-0.5 break-all font-mono text-xs">{keys?.address ?? '…'}</div>
         </div>
 
@@ -86,18 +86,18 @@ export function KeyLab() {
 
         <div className="flex flex-wrap items-end gap-2">
           <label className="min-w-0 flex-1">
-            <span className="text-[11px] text-fd-muted-foreground">Message</span>
+            <span className="text-[12px] text-muted-foreground">Message</span>
             <input
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              className="mt-0.5 w-full rounded-md border border-fd-border bg-fd-background px-2.5 py-1.5 font-mono text-xs outline-none focus:border-fd-foreground/40"
+              className="field mt-1 h-9 w-full px-3 font-mono text-xs outline-none"
             />
           </label>
           <button
             type="button"
             onClick={doSign}
             disabled={!keys}
-            className="inline-flex items-center gap-1.5 rounded-md bg-fd-primary px-3 py-1.5 text-xs font-medium text-fd-primary-foreground hover:opacity-90 disabled:opacity-50"
+            className="press inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-medium text-primary-foreground disabled:opacity-50"
           >
             <PenLine className="h-3.5 w-3.5" /> Sign
           </button>
@@ -114,12 +114,12 @@ export function KeyLab() {
             <div className={`flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 text-xs ${valid ? 'border-bid/40' : 'border-ask/50'}`}>
               {valid ? <ShieldCheck className="h-4 w-4 text-bid" /> : <ShieldX className="h-4 w-4 text-ask" />}
               <span className="font-medium">{valid ? 'Verified' : 'Rejected'}</span>
-              <span className="text-fd-muted-foreground">{why}</span>
+              <span className="text-muted-foreground">{why}</span>
               {!valid && (
                 <button
                   type="button"
                   onClick={() => (setFlipped(new Set()), setMessage(signed!.message))}
-                  className="ml-auto inline-flex items-center gap-1 rounded-md border border-fd-border px-2 py-0.5 hover:bg-fd-accent"
+                  className="press ml-auto inline-flex h-7 items-center gap-1.5 rounded-full border px-3 font-medium hover:border-foreground/40"
                 >
                   <RotateCcw className="h-3 w-3" /> Restore
                 </button>
@@ -127,7 +127,7 @@ export function KeyLab() {
             </div>
           </>
         ) : (
-          <p className="text-xs text-fd-muted-foreground">Sign the message to see its 3,309-byte signature, then try to forge it.</p>
+          <p className="text-xs text-muted-foreground">Sign the message to see its 3,309-byte signature, then try to forge it.</p>
         )}
       </div>
     </div>

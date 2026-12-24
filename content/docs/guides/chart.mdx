@@ -1,0 +1,74 @@
+---
+title: The chart
+description: Trade from the chart, add indicators and drawings, and run your own scripts on it.
+icon: ChartCandlestick
+open: Open a chart
+openUrl: https://trade.qrdx.org/perps/btc/usd
+---
+
+The chart on [QRDX Trade](https://trade.qrdx.org) isn't only for looking. Your position, your orders and their take profits and stop losses are lines on it, and most of them move when you drag them.
+
+## Trade from it
+
+| On the chart | What you can do |
+| --- | --- |
+| **Your position**, or what you hold on a spot market | See its profit or loss, and close all or a part of it |
+| **Take profit** and **stop loss** | Drag them. Each says what it would make or lose at that price |
+| **A resting order** | Drag it to another price, or cancel it |
+| **The order you are writing** | It appears as you fill in the form. Drag its price, and pull a take profit or a stop loss out of it |
+| **Liquidation price** | Shown for a perps position; it can't be moved |
+
+Nothing is sent while you drag. When you let go of a line that is already on the chain, the wallet asks once for the change, and the line reads *Confirm in wallet* and then *On its way* until a block has it. Lines of an order you haven't sent yet only change the form.
+
+To type instead, click a line: it takes a price, a percentage or an amount of money.
+
+<Callout title="A take profit on a spot limit order">
+A spot limit order can't carry a take profit and a stop loss on every pair, so adding one turns it into a **market order** for the same size, which can. If the limit was already resting on the book, the new order takes its place in the same transaction: either all of it happens or none of it does. Until you send it nothing has changed, and <kbd>Esc</kbd> puts the form back. On perps a limit order carries them as it is.
+</Callout>
+
+A price the node would refuse, such as a long's stop above the mark, is refused on the spot with the reason.
+
+## Read it
+
+- **Intervals** run from a minute to a day. **Tick** charts make a bar of every 10, 50 or 100 trades instead, so busy moments get more bars and quiet ones get none.
+- **Styles**: candles, hollow candles, bars, line, area, baseline and Heikin-Ashi.
+- **Price in** switches a spot chart between the quote token and US dollars.
+- Candles move with every trade, as the chain makes it.
+
+Where the chart shows prices from outside exchanges, it says **Index** and names the source. Everything else is QRDX's own trades. If a wick is far outside the rest, it is left off the scale and counted in a small button that brings it back; no candle is changed.
+
+## Indicators
+
+| On the price | Below the chart |
+| --- | --- |
+| Exponential and simple averages | RSI |
+| Volume-weighted average price | MACD |
+| Bollinger bands | Stochastic |
+| Supertrend | Average true range |
+| Donchian channel | On-balance volume |
+
+Add one from **Indicators** and change its settings from its name at the top of the chart. When what you want isn't in the list, [write it](/docs/scripting): it is often three lines.
+
+## Drawings
+
+Trend lines, rays, levels, zones, retracements, a ruler, and long and short **plans** that show the reward against the risk. The magnet makes points snap to a bar's open, high, low or close. Drawings are kept per market in this browser.
+
+## Scripts
+
+The **Scripts** tab under the chart runs [QRDX Script](/docs/scripting): your own indicators and rules, tested on the bars you are looking at.
+
+```qrdx
+// Where the price broke out of its last twenty bars
+top = highest(high, 20)[1]
+plot(top, "20-bar high", style: "dash")
+mark(close > top, "Break", color: "green")
+```
+
+<FnDemo code={'// Where the price broke out of its last twenty bars\ntop = highest(high, 20)[1]\nplot(top, "20-bar high", style: "dash")\nmark(close > top, "Break", color: "green")'} />
+
+A script can signal, and one press copies the signal into the order form. It never sends an order itself.
+
+<Cards>
+<Card title="Your first script" href="/docs/scripting/first-script" description="From one line to a tested strategy with a stop." />
+<Card title="Examples" href="/docs/scripting/examples" description="Bands, yesterday's high, unusual volume, time limits." />
+</Cards>

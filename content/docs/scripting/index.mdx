@@ -1,0 +1,55 @@
+---
+title: QRDX Script
+description: A small language for the chart. Draw your own indicators, mark the bars you care about, and test a rule on the prices in front of you.
+icon: ChartCandlestick
+open: Open the chart
+openUrl: https://trade.qrdx.org/perps/btc/usd
+---
+
+[QRDX Trade](https://trade.qrdx.org) has a **Scripts** tab under every chart. What you write there runs on that chart's own bars, as you type. This is the same thing, running in this page on real prices: change a number and watch it move.
+
+<ScriptLab gallery />
+
+## What a script can do
+
+- **Draw.** Lines, histograms and levels, over the price or in a pane of their own.
+- **Mark.** Point at the bars where something you describe is true.
+- **Test.** Say when to buy and sell, and read what that would have made after fees and slippage.
+- **Tell you.** Get a note when a bar closes with your signal or alert on it.
+
+<Callout title="A script never places an order">
+It can only compute, draw and signal. When it signals, Trade shows a note, and one press copies the signal into the order form. You read it, and you send it from your wallet or you don't. There is no setting that changes this.
+</Callout>
+
+## Thirty seconds in Trade
+
+<Steps>
+<Step>
+### Open a market
+
+Any one will do: [BTC-USD](https://trade.qrdx.org/perps/btc/usd) has a long history to test on.
+</Step>
+<Step>
+### Press Scripts
+
+It is in the chart's toolbar, and a tab under the chart. Pick **Moving-average cross** from the examples.
+</Step>
+<Step>
+### Turn on “On chart”
+
+The averages, the signals and the tested trades appear on the chart. The result is on the right.
+</Step>
+</Steps>
+
+You don't need an account or a wallet for any of it.
+
+## Where to go next
+
+<Cards>
+<Card title="Your first script" href="/docs/scripting/first-script" description="Six short steps from one line to a tested strategy with a stop." />
+<Card title="Scripts in Trade" href="/docs/scripting/in-trade" description="The library, results, settings, notes, sharing, and what is kept where." />
+<Card title="The language" href="/docs/scripting/language" description="Values, names, history, blocks and your own functions, on one page." />
+<Card title="How a script runs" href="/docs/scripting/execution" description="Step through it one bar at a time and see when a signal becomes a trade." />
+<Card title="Functions" href="/docs/scripting/functions" description="All 43, each with what it computes and what it draws." />
+<Card title="Coming from Pine Script" href="/docs/scripting/from-pine" description="What carries over, what differs, and what isn't here." />
+</Cards>

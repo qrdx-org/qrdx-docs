@@ -11,7 +11,7 @@ import { oneDark } from '@codemirror/theme-one-dark';
 
 const CodeMirror = dynamic(() => import('@uiw/react-codemirror'), {
   ssr: false,
-  loading: () => <div className="h-24 animate-pulse bg-fd-muted/40" />,
+  loading: () => <div className="h-24 animate-pulse bg-foreground/[0.04]" />,
 });
 
 /** An editable code block. ⌘/Ctrl-Enter runs it. */

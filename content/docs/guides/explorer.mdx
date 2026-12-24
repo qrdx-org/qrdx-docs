@@ -1,50 +1,87 @@
 ---
-title: The explorer and profiles
-description: Find anything on chain, and publish a profile for your address or token.
+title: The explorer
+description: Follow any block, transaction, account or market as it happens, and publish a profile for your address or token.
 icon: Search
+open: Open the explorer
+openUrl: https://explorer.qrdx.org
 ---
 
-[explorer.qrdx.org](https://explorer.qrdx.org) reads the chain from a QRDX node. Search with **⌘K** or **/** for a block number, a transaction hash, an address, a `name.qrdx` (on a network with QRDX names) or a token symbol.
+[explorer.qrdx.org](https://explorer.qrdx.org) reads the chain straight from a QRDX node, in your browser. It says what happened in a sentence first (*swapped 1,000 USDC for 1.14 QRDX*) and keeps every field underneath for when you need it.
 
-## Pages
+## Find something
 
-| Page | Shows |
+Press <kbd>/</kbd> or <kbd>⌘K</kbd> and type a block number, a transaction hash, an address, a `name.qrdx` or a token. What you opened lately is listed before you type.
+
+| On any page | What it does |
 | --- | --- |
-| Home | height, finalized epoch, block times, validators, activity over 24 hours, every market, latest blocks and transactions |
-| Tokens | every native token with its price, 24-hour change and sparkline, market cap, volume and supply |
-| Token (`/address/<token>`) | price chart with volume, supply and authorities, every market and pool it trades in, recent trades |
-| Account (`/address/<address>`) | QRDX and token balances in USD, 30 days of activity, the full transaction history, open orders, liquidity positions, perps, validator details; its primary name and the names it holds, who may sign for it (controllers, a multisig's threshold, trading agents) where the node reports them, and the sub-accounts, vaults and accounts it acts for |
-| Protocol account (`/address/0xSUBA…`, `0xUVLT…`, `0xPOOL…`, …) | the account like any other, plus a panel for what it is: a sub-account's master and number, a vault's leader, value, shares and positions, a pool's pair, price and liquidity, a book's best bid and ask, a multisig's members and threshold |
-| Addresses | the rich list, system and known wallets, and a **Protocol Accounts** tab: pools' reserves, order books' escrow, perps collateral, vaults and the protocol's escrows |
-| Transaction | an exchange transaction's parameters, result, fills and every account it touched |
-| Validators, Network | the validator set; node health and streams |
-| Governance | proposals with their votes against the threshold, deadlines, vetoes and parameters; **Copy link** on a proposal shares it |
-| Trading | the perps leaderboard by profit or volume, user and market vaults, token perpetuals, and the unique-ticker auction (networks from the 2026-10 release) |
-| Bridge | bridged assets and their supply here, withdrawals newest first, and a deposit's status by id |
+| Rest the pointer on an address, a transaction or a block | A small card says what it is, without leaving the page |
+| <kbd>J</kbd> and <kbd>K</kbd>, then <kbd>Enter</kbd> | Step through a list and open the marked row |
+| <kbd>G</kbd> and a letter | Go to a page: <kbd>G</kbd> <kbd>B</kbd> for blocks, <kbd>G</kbd> <kbd>T</kbd> for transactions |
+| <kbd>?</kbd> | List all the keys |
+| **Star** | Keep an account, token, block or transaction on your start page |
+| **Name it** | Give an account a name that only you see |
 
-Validator price votes (`ORACLE_VOTE`) are most of testnet's transactions; history tables hide them unless you tick **Validator votes**. On an account page, **CSV** downloads its transaction history with the current filters (up to the newest 10,000 rows).
+Stars and names stay in your browser. They are not sent anywhere, and clearing the browser's data removes them.
 
-Every address is a link, protocol addresses included; see [Accounts](/docs/concepts/accounts#protocol-accounts) for what each prefix holds.
+## The pages
 
-Links from QRDX Trade name the network (`?network=testnet`), so they open on the right chain.
+| Page | Go there for |
+| --- | --- |
+| **Blocks** | The tape: every slot as it fills. Drag it back in time, click a block to open it, or go to the block made at a certain time |
+| **Transactions** | What people are doing now, by kind. Click a bar to open the list at that minute |
+| **Accounts** | Accounts active now, the wallets the chain began with, and those the protocol keeps |
+| **Tokens** | Price, supply, and what each issuer can still do: make more, freeze a balance, pause transfers |
+| **Markets** | Spot pairs with their trades, perpetuals with every price the validators voted, traders, vaults, and the ticker auction |
+| **NFTs** | Collections, everything in them, and what is for sale |
+| **Validators** | Who makes the blocks and with how much stake, and what staking would pay you |
+| **Consensus** | The slot clock, what is final, every rule of the chain, and planned upgrades |
+| **Governance** | Proposals with their votes, and what has to happen before one takes effect |
+| **Bridge** | Coins from other chains, where a deposit has got to, and withdrawals |
+| **Node** | How fast the node answers you, and a console to ask it anything it knows |
+
+Pages with tabs keep the open one in the address, so a link you copy opens on the same tab.
+
+### A transaction
+
+The top says who did what. **What moved** draws it: each amount as a line from one account to another, crossed out if the transaction failed. A failed transaction says why in plain words, with the node's own message below. **How settled it is** follows the transaction until it is [final](/docs/concepts/consensus).
+
+If you open a hash the chain doesn't have yet, the page waits and fills in when it arrives.
+
+### An account
+
+An account shows one history for both of its addresses, `0xPQ…` and `0x…`. The overview has what it holds, what it has been doing and whom it deals with most; the other tabs have its transactions, NFTs, open orders, liquidity and positions. **CSV** on the Transactions tab downloads the history with the filters you set, up to the newest 10,000 rows.
+
+Addresses such as `0xPOOL…`, `0xSUBA…` or `0xUVLT…` belong to the protocol or act for someone. The page says what each one is; [Accounts](/docs/concepts/accounts#protocol-accounts) lists the prefixes.
+
+<Callout title="Where are most of the transactions?">
+Most transactions on testnet are validators voting prices for the perpetuals. Lists leave them out until you turn on **Price votes**.
+</Callout>
+
+### Prices
+
+Dollar prices are for reference and come from QRDX Trade; the page names the source. Next to an old transaction they are **today's** prices, not the price at the time. If a few trades were far off the rest, the chart runs them out of its top and says so.
+
+## Pick a network
+
+The menu in the header switches between testnet, mainnet and a node of your own; the addresses it reads from can be changed there. A link can name the network, as links from QRDX Trade do: `https://explorer.qrdx.org/tx/<hash>?network=testnet`.
 
 ## Claim your address
 
 You can publish a **name, image, bio and links** (website, X, Telegram, Discord, GitHub) for an address you hold. They show on its page and wherever the explorer shows the address.
 
-1. Choose **Link wallet** in the explorer's header: the extension, or your phone by QR code.
-2. Open your address (the wallet menu links to it) and choose **Claim address**.
+1. Choose **Link wallet** in the header: the extension, or your phone by QR code.
+2. Open your address (the wallet menu links to it) and choose **Add a profile**.
 3. Fill in what you want public and choose **Sign and publish**. Your wallet signs a readable message with the address's key; nothing is sent on chain and it costs nothing.
 
 A `0xPQ…` address signs with its post-quantum key; a `0x…` address with `personal_sign`. You can edit or remove the profile later the same way.
 
 <Callout type="warn" title="A profile is a claim, not verification">
-  It proves only that whoever holds the address's key wrote it. Names are not unique; the explorer marks them **Claimed by owner**, and curated names come first.
+  It proves only that whoever holds the address's key wrote it. Names are not unique; the explorer marks them as claimed by the owner, and names it knows itself come first.
 </Callout>
 
 ## Claim a token
 
-If you created a token, open its page and choose **Claim**. You can set its **image, description and links**; a token keeps its on-chain name and symbol. The profile service checks with the node that you are the token's creator. QRDX Trade and QRDX Wallet show the image, and unverified tokens keep their warning marker whatever image they have.
+If you created a token, link the wallet you made it with, open the token's page and choose **Add a profile**. You can set its **image, description and links**; a token keeps its on-chain name and symbol. The profile service checks with the node that you are the token's creator. QRDX Trade and QRDX Wallet show the image, and unverified tokens keep their warning marker whatever image they have.
 
 Images are served through the profile service's proxy, so visitors never load them from your server. Use an `https` URL to a PNG, JPEG, GIF, WebP or AVIF of up to 2 MB.
 

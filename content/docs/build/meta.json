@@ -1,18 +1,24 @@
 {
+  "title": "Build",
+  "root": true,
   "icon": "CodeXml",
   "pages": [
     "index",
+    "---Reach a node---",
     "json-rpc",
     "rest",
     "streams",
-    "keys-and-signing",
-    "exchange-transactions",
     "market-data",
     "transaction-history",
-    "smart-contracts",
+    "---Sign---",
+    "keys-and-signing",
+    "exchange-transactions",
+    "---Your app---",
     "wallet-integration",
-    "names",
     "qrdx-connect",
+    "smart-contracts",
+    "names",
+    "---Services---",
     "trade-api",
     "profiles"
   ]

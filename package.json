@@ -6,7 +6,10 @@
     "dev": "next dev -p 3500",
     "build": "next build",
     "start": "serve out",
-    "types:check": "next typegen && tsc --noEmit"
+    "types:check": "next typegen && tsc --noEmit",
+    "candles:save": "node scripts/save-candles.mjs",
+    "script:sync": "node scripts/sync-script.mjs",
+    "script:check": "node scripts/sync-script.mjs --check && node --no-warnings scripts/check-script-docs.mjs"
   },
   "dependencies": {
     "@codemirror/lang-javascript": "^6.2.5",
@@ -24,6 +27,7 @@
     "fumadocs-mdx": "15.4.6",
     "fumadocs-ui": "npm:@fumadocs/base-ui@16.16.2",
     "lucide-react": "^1.50.0",
+    "motion": "^14.0.0",
     "next": "16.3.8",
     "next-themes": "^0.4.6",
     "react": "^19.3.0",

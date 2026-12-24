@@ -7,7 +7,7 @@ import { CodeEditor } from './editor';
 import { EXAMPLES, type ExampleId } from './examples';
 import { NetworkPicker, restRequest, rpcRequest, useNetwork, type DocsNetwork } from './network';
 import * as pq from './pq';
-import { Badge, CopyButton, Frame, RunButton } from './ui';
+import { Answer, Badge, CopyButton, Frame, RunButton } from './ui';
 
 /**
  * Editable JavaScript that runs live against the chosen network.
@@ -109,7 +109,7 @@ export function CodeRunner({ example, code: initial, title, height }: { example?
         <>
           <NetworkPicker />
           {code !== source && (
-            <button onClick={() => setCode(source)} className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs text-fd-muted-foreground hover:bg-fd-accent hover:text-fd-foreground">
+            <button type="button" onClick={() => setCode(source)} className="press inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs text-muted-foreground hover:bg-foreground/[0.07] hover:text-foreground">
               <RotateCcw className="h-3.5 w-3.5" /> Reset
             </button>
           )}
@@ -118,17 +118,15 @@ export function CodeRunner({ example, code: initial, title, height }: { example?
         </>
       }
     >
-      <div className="border-b border-fd-border">
+      <div className="border-b">
         <CodeEditor value={code} onChange={setCode} language="javascript" onRun={run} minHeight={height} />
       </div>
       <div ref={host} />
-      <div className="min-h-[2.5rem] bg-fd-background/40">
-        <div className="flex items-center justify-between px-3 pt-2 text-[11px] uppercase tracking-wide text-fd-muted-foreground">
-          <span>output</span>
-          <span className="normal-case tracking-normal">{elapsed !== null ? `${elapsed} ms` : running ? 'running…' : '⌘/Ctrl + Enter to run'}</span>
-        </div>
-        <div className="max-h-[420px] overflow-auto px-3 pb-3 pt-1 font-mono text-[12px] leading-relaxed">
-          {lines.length === 0 && !running && <div className="text-fd-muted-foreground">Edit the code and run it. It talks to {network.label.toLowerCase()} from your browser.</div>}
+      <div className="relative">
+        {running && <span aria-hidden className="absolute inset-x-0 top-0 h-px animate-pulse bg-foreground/70" />}
+        <Answer right={elapsed !== null ? `${elapsed} ms` : running ? 'running…' : '⌘/Ctrl + Enter to run'}>Output</Answer>
+        <div className="max-h-[420px] overflow-auto px-4 py-3 font-mono text-[12px] leading-relaxed">
+          {lines.length === 0 && !running && <div className="font-sans text-[12.5px] text-muted-foreground">Edit the code and run it. It talks to {network.label.toLowerCase()} from your browser.</div>}
           {lines.map((l, i) => (
             <pre
               key={i}
@@ -136,8 +134,8 @@ export function CodeRunner({ example, code: initial, title, height }: { example?
                 'whitespace-pre-wrap break-words',
                 l.level === 'error' && 'text-ask',
                 l.level === 'warn' && 'text-warn',
-                l.level === 'info' && 'text-fd-muted-foreground',
-                l.level === 'result' && 'text-fd-primary'
+                l.level === 'info' && 'text-muted-foreground',
+                l.level === 'result' && 'font-medium'
               )}
             >
               {l.level === 'result' ? `← ${l.text}` : l.text}

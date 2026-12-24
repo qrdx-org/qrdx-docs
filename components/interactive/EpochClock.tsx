@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Timer } from 'lucide-react';
 import { NetworkPicker, restRequest, useNetwork } from './network';
 import { useBlockStream } from './stream';
 
@@ -73,20 +72,20 @@ export function EpochClock() {
   const epochSeconds = clock ? (clock.slotMs * clock.slotsPerEpoch) / 1000 : 0;
 
   return (
-    <div className="not-prose my-6 overflow-hidden rounded-xl border border-fd-border bg-fd-card">
-      <div className="flex items-center justify-between border-b border-fd-border px-3 py-2 text-xs">
-        <span className="inline-flex items-center gap-2 font-medium">
-          <Timer className="h-3.5 w-3.5" /> {network.label}: slots and epochs, live
-          <span className={`h-1.5 w-1.5 rounded-full ${connected ? 'animate-pulse bg-bid' : 'bg-fd-muted-foreground'}`} title={connected ? 'streaming' : 'not streaming'} />
+    <div className="not-prose my-6 overflow-hidden rounded-xl border bg-card">
+      <div className="flex h-11 items-center justify-between border-b pl-4 pr-2 text-[13px] font-medium">
+        <span className="inline-flex items-center gap-2.5">
+          <span className={connected ? 'pulse-dot h-1.5 w-1.5 rounded-full bg-bid text-bid' : 'h-1.5 w-1.5 rounded-full bg-foreground/30'} title={connected ? 'Following its blocks' : 'Not connected to its stream'} />
+          {network.label}: slots and epochs, live
         </span>
         <NetworkPicker />
       </div>
       {error ? (
-        <p className="px-3 py-3 text-xs text-ask">{error}</p>
+        <p className="px-4 py-3 text-[12.5px] text-ask">{error}</p>
       ) : !clock || slot === null || epoch === null ? (
-        <p className="px-3 py-3 text-xs text-fd-muted-foreground">Reading the chain spec…</p>
+        <p className="px-4 py-3 text-[12.5px] text-fd-muted-foreground">Reading the chain spec…</p>
       ) : (
-        <div className="space-y-5 p-4">
+        <div className="space-y-6 p-4 sm:p-5">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {[
               ['Slot', slot.toLocaleString(), `${clock.slotMs} ms each`],
@@ -95,9 +94,9 @@ export function EpochClock() {
               ['Blocks this epoch', blocks.reduce((n, b) => n + (b ? 1 : 0), 0).toString(), `of ${inEpoch + 1} slots so far`],
             ].map(([k, v, hint]) => (
               <div key={k}>
-                <div className="text-[11px] text-fd-muted-foreground">{k}</div>
-                <div className="num text-lg font-semibold tracking-tight">{v}</div>
-                <div className="text-[10.5px] text-fd-muted-foreground">{hint}</div>
+                <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted-foreground">{k}</div>
+                <div className="num mt-1 text-xl font-medium tracking-[-0.03em]">{v}</div>
+                <div className="text-[11.5px] text-muted-foreground">{hint}</div>
               </div>
             ))}
           </div>

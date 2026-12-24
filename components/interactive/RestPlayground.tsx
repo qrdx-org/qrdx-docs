@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { NetworkPicker, queryString, restRequest, useNetwork, type CallResult, type RestApi } from './network';
-import { Badge, CopyButton, Frame, JsonView, RunButton, Status } from './ui';
+import { Answer, Badge, CopyButton, Frame, JsonView, RunButton, Status } from './ui';
 
 /**
  * A GET against the node's REST API or trade.qrdx.org's, with editable query
@@ -56,35 +56,32 @@ export function RestPlayground({
       }
     >
       {Object.keys(values).length > 0 && (
-        <div className="grid gap-x-3 gap-y-1.5 border-b border-fd-border px-3 py-2.5 sm:grid-cols-[auto_1fr]">
+        <div className="grid gap-x-4 gap-y-2 border-b px-4 py-3 sm:grid-cols-[auto_1fr]">
           {Object.keys(values).map((k) => (
             <label key={k} className="contents">
-              <span className="self-center font-mono text-xs text-fd-muted-foreground">{k}</span>
+              <span className="self-center font-mono text-[12px] text-muted-foreground">{k}</span>
               <input
                 value={values[k]}
                 onChange={(e) => setValues((v) => ({ ...v, [k]: e.target.value }))}
                 onKeyDown={(e) => e.key === 'Enter' && run()}
                 spellCheck={false}
-                className="min-w-0 rounded-md border border-fd-border bg-fd-background px-2 py-1 font-mono text-xs outline-none focus:border-fd-primary"
+                className="field h-8 min-w-0 px-2.5 font-mono text-[12px] outline-none"
               />
             </label>
           ))}
         </div>
       )}
-      <div className="truncate border-b border-fd-border bg-fd-muted/30 px-3 py-1.5 font-mono text-[11px] text-fd-muted-foreground" title={url}>
+      <div className="truncate border-b px-4 py-2 font-mono text-[11px] text-muted-foreground" title={url}>
         {url}
       </div>
-      {note && <p className="border-b border-fd-border px-3 py-2 text-xs text-fd-muted-foreground">{note}</p>}
+      {note && <p className="border-b px-4 py-2.5 text-[12.5px] leading-relaxed text-muted-foreground">{note}</p>}
       {res ? (
-        <div>
-          <div className="flex items-center justify-between px-3 pt-2">
-            <span className="text-[11px] uppercase tracking-wide text-fd-muted-foreground">response</span>
-            <Status ok={res.ok && !envelopeError} status={res.status} ms={res.ms} note={envelopeError ?? undefined} />
-          </div>
-          {res.error ? <p className="px-3 py-3 text-xs text-ask">{res.error}</p> : <JsonView value={res.body} />}
+        <div className="rise-in">
+          <Answer right={<Status ok={res.ok && !envelopeError} status={res.status} ms={res.ms} note={envelopeError ?? undefined} />}>Response</Answer>
+          {res.error ? <p className="px-4 py-3 text-[12.5px] text-ask">{res.error}</p> : <JsonView value={res.body} />}
         </div>
       ) : (
-        <p className="px-3 py-3 text-xs text-fd-muted-foreground">Run sends this request from your browser.</p>
+        <p className="px-4 py-3 text-[12.5px] text-muted-foreground">Run sends this request from your browser.</p>
       )}
     </Frame>
   );

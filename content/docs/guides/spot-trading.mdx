@@ -2,6 +2,8 @@
 title: Spot trading
 description: Order books, swaps, how a swap picks its venue, and slippage.
 icon: ArrowLeftRight
+open: Open Spot
+openUrl: https://trade.qrdx.org/trade/qrdx/usdc
 ---
 
 Every pair of native tokens, and any token against native QRDX, can trade in two venues at once: an **order book** and one or more **pools**. Both are part of the chain, so a trade is final when a block includes it.
@@ -33,7 +35,7 @@ Where the network runs the 2026-10 trading features:
 
 - The **Stop** tab places a stop-loss or take-profit that waits for the pair's **last trade** to reach its trigger, then trades as a market order (at most 10 % through the trigger) or a limit at the price you give. Its funds are locked when you place it and come back if you cancel it (the **Stops** tab).
 - Limit orders take a **time in force** (GTC, Post only, IOC, FOK), and can be **hidden** or an **iceberg**.
-- A buy can carry a **TP / SL**: one sell trigger that holds exactly what the buy bought, the first of the two to fire cancelling the other.
+- A market order can carry a **TP / SL**, on either side: after a buy they sell what it bought, after a sale they buy it back. The first of the two to fire cancels the other. Adding one to a limit order [turns it into a market order](/docs/guides/chart#trade-from-it).
 
 The same works for perps orders.
 
@@ -60,9 +62,13 @@ The bell next to a market's name sets a **price alert**: above or below a price 
 - **Transaction fees** are paid in QRDX and burned: about 0.00004–0.00015 QRDX per operation, whether it succeeds or fails. On networks with the 2026-10 release, trading operations (orders, cancels, edits, stops, swaps) go free while your account has free actions left (10,000 to start, more as you trade; it needs 0.025 QRDX or 10 of perps equity to use them).
 - **Book fees** follow your 14-day perps volume: 0.05 % taker and 0.02 % maker at first, lower from 5M.
 
+## What you hold
+
+**Holdings**, under the chart, lists what you bought on each market and haven't sold: the amount, what it cost on average, and its profit or loss now. The same holding is a line on [the chart](/docs/guides/chart), where you can close it or put a take profit and a stop loss on it. Coins you sent in from elsewhere are in **Balances**; they have no cost here.
+
 ## Charts and data
 
-Prices, candles, trades and 24-hour statistics come from the chain's own fills and pool swaps. The order book's **Depth** view draws the book as cumulative size against price; click it to use a price in the order form. When a book has no orders yet, it shows the pool's current price instead, with **Use pool price** to fill the limit price. Where a token has an outside market, the site also shows its USD **index price** from public exchanges, labelled as reference data. Nothing is generated or padded.
+[The chart](/docs/guides/chart) has its own page: trading from it, indicators, drawings and [scripts](/docs/scripting). Prices, candles, trades and 24-hour statistics come from the chain's own fills and pool swaps. The order book's **Depth** view draws the book as cumulative size against price; click it to use a price in the order form. When a book has no orders yet, it shows the pool's current price instead, with **Use pool price** to fill the limit price. Where a token has an outside market, the site also shows its USD **index price** from public exchanges, labelled as reference data. Nothing is generated or padded.
 
 ## From code
 

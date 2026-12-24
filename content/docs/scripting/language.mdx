@@ -1,0 +1,176 @@
+---
+title: The language
+description: Everything QRDX Script understands, from a comment to a function of your own.
+icon: BookText
+---
+
+A script is a list of lines. For each bar of the chart, from the oldest to the newest, the lines are run from top to bottom. There is nothing to import and no version to declare.
+
+```qrdx
+// The gap between price and its average, in percent
+base = sma(close, 50)
+gap = 100 * (close - base) / base
+plot(gap, "Gap %", pane: "gap", style: "histogram")
+```
+
+## Lines and comments
+
+One statement a line. A line can go on over the next ones while a bracket is open:
+
+```qrdx
+plot(
+  ema(close, 20),
+  "Average",
+  color: "orange",
+)
+```
+
+`//` starts a comment, and so does `#`, up to the end of the line.
+
+## Values
+
+| Kind | Written | Notes |
+| --- | --- | --- |
+| Number | `14`, `0.5`, `1e6` | All numbers are decimals; there is no separate whole-number type |
+| True or false | `true`, `false` | In arithmetic they count as 1 and 0 |
+| Text | `"Fast"`, `'Fast'` | For titles and labels. `+` joins it: `"RSI " + 14` |
+| No value | `na` | See [na](#na-no-value-yet) |
+
+Text can't be built up into code, and there are no lists or objects.
+
+## The bar
+
+These names hold the bar being worked on. They belong to the market: you can read them and look back through them, not set them.
+
+| Name | What it holds |
+| --- | --- |
+| `open` `high` `low` `close` | The bar's first, highest, lowest and last price |
+| `volume` | What it traded |
+| `hl2` | `(high + low) / 2` |
+| `hlc3` | `(high + low + close) / 3` |
+| `ohlc4` | The four averaged |
+| `bar_index` | The bar's number, from 0 for the oldest on the chart |
+| `time` | When it opened, in seconds since 1970 |
+| `hour` | The hour it opened, 0 to 23, UTC |
+| `weekday` | 1 for Monday to 7 for Sunday, UTC |
+| `position` | 1 while the tested strategy is long, −1 short, 0 when it holds nothing |
+| `entry_price` | What the open trade paid, slippage included; `na` when there is none |
+
+## Names
+
+`=` gives a value a name. Names are letters, digits and `_`, and don't start with a digit.
+
+```qrdx
+length = 20
+mid = sma(close, length)
+```
+
+A name can be set again, with `=` or `:=`; they do the same. `+=` and `-=` add to it and take from it. A name keeps its value from one bar to the next until a line sets it again.
+
+### var: set once, then kept
+
+A plain line runs on every bar, so `count = 0` at the top would start over each time. `var` runs on the first bar only:
+
+```qrdx
+var ups = 0
+if close > open
+  ups += 1
+plot(ups, "Rising bars", pane: "count")
+```
+
+<FnDemo code={'var ups = 0\nif close > open\n  ups += 1\nplot(ups, "Rising bars so far", pane: "count")'} />
+
+## History
+
+`[n]` after a value reads it `n` bars ago. `close[1]` is the last bar's close, and `close[0]` is this one's.
+
+```qrdx
+inside = high < high[1] and low > low[1]
+gain = close - close[24]
+```
+
+It works on the bar's prices, on your own names, and on any expression in brackets: `(high - low)[1]`. Before the chart's first bar there is nothing, so it is `na`. The number must be 0 or a whole number above it, and can itself be worked out.
+
+## na: no value yet
+
+An average of 20 bars has no value on the third bar. Neither does a price before the chart starts. That is `na`, and it follows simple rules:
+
+- Arithmetic with `na` gives `na`.
+- Comparing with `na` is false, so a signal can't fire on a value that isn't there.
+- `plot(na)` draws nothing on that bar, which is how you make a gap in a line.
+- Dividing by zero gives `na` too.
+
+Use `na(x)` to ask whether a value is missing. `x == na` is always false. `nz(x, 0)` puts something in its place.
+
+## Operators
+
+From what binds last to what binds first:
+
+| Operator | Meaning |
+| --- | --- |
+| `cond ? a : b` | `a` when true, else `b` |
+| `or` | Either |
+| `and` | Both |
+| `not` | The opposite |
+| `==` `!=` `<` `>` `<=` `>=` | Compare |
+| `+` `-` | Add, take away; `+` also joins text |
+| `*` `/` `%` | Multiply, divide, remainder |
+| `-x` | Negative |
+| `x[n]` | n bars ago |
+
+Brackets come before all of them. `a < b < c` doesn't mean between: write `a < b and b < c`.
+
+## if and for
+
+The indented lines under an `if` run when it is true. `else` and `else if` go at the same indent as the `if`. Any steady indent will do; two spaces is usual.
+
+```qrdx
+if close > open
+  tone = 1
+else if close < open
+  tone = -1
+else
+  tone = 0
+```
+
+`for` counts from one number to another, both included, and counts down when the second is smaller:
+
+```qrdx
+// How many of the last ten closes were above their average
+base = sma(close, 50)
+above = 0
+for k = 0 to 9
+  above += close[k] > base[k] ? 1 : 0
+plot(above, "Above, of 10", pane: "count")
+```
+
+<Callout type="warn" title="Averages go above the block">
+Functions that look back, such as `ema`, `highest` and `crossover`, have to see every bar. Written inside an `if` they only see the bars where it ran, and in a loop they see the same bar several times. Trade warns you with the line's number. Work the value out above the block and use its name inside.
+
+Both sides of `? :`, and both sides of `and` and `or`, are always worked out, so those are safe.
+</Callout>
+
+## Calling functions
+
+Arguments go in order. Options are written with their name, after the others:
+
+```qrdx
+plot(close, "Price", color: "orange", width: 2)
+buy("Dip", stop: low, target: close * 1.05)
+```
+
+Each place a function is written keeps its own memory. Two `ema(close, 9)` on two lines don't disturb each other.
+
+## Your own functions
+
+`fn` names an expression with arguments. It is one line, and is written outside any block:
+
+```qrdx
+fn bps(a, b) = 10000 * (a - b) / b
+fn smooth(x, n) = ema(ema(x, n), n)
+
+plot(smooth(close, 9), "Smooth")
+plot(bps(close, open), "Bar, bps", pane: "bps", style: "histogram")
+```
+
+A function can use the bar's prices and the names you set above it. Averages inside it work as they should: each place you call it has its own memory.

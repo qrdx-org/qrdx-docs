@@ -1,4 +1,6 @@
 {
+  "title": "Security",
+  "root": true,
   "icon": "Shield",
   "pages": [
     "post-quantum-cryptography",

@@ -1,0 +1,96 @@
+---
+title: Errors and limits
+description: Every message the language can give, what it means, and how much a script may do.
+icon: TriangleAlert
+---
+
+When a script can't run, Trade names the line and says why, and marks it in the editor. Nothing else on the page is affected.
+
+## Try one
+
+This script has a mistake in line 2. Fix it and the chart comes back.
+
+<ScriptLab title="Fix me" code={`fast = ema(close, 9)
+slow = emma(close, 21)
+plot(fast, "Fast")
+plot(slow, "Slow", color: "muted")
+`} />
+
+## Names
+
+| Message | What to do |
+| --- | --- |
+| “x” is not defined. | A name was read before any line set it, or it is misspelt. A close match is suggested |
+| There is no function “x”. | Check the [list of functions](/docs/scripting/functions). A close match is suggested |
+| “close” is the market's: pick another name. | The [bar's names](/docs/scripting/language#the-bar) can be read, not set |
+| There is already a function “x”. | Your `fn` has the name of a built-in one, or is written twice |
+
+## Arguments
+
+| Message | What to do |
+| --- | --- |
+| ema is missing an argument: ema(x, bars). | Give it what the pattern shows |
+| ema needs a whole number of bars from 1 to 1,000: ema(x, bars). | The length was `0`, a fraction, `na`, or too long |
+| f takes 2 arguments. | One of your own functions was called with more or fewer |
+| Named arguments come after the others. | `plot(color: "red", close)` → `plot(close, color: "red")` |
+| An input needs a name and a number, true or false: input("Length", 14). | An input's default can't be text or something worked out as `na` |
+| The number of bars back must be 0 or a whole number above it. | `close[-1]` would be the future |
+
+## Layout
+
+| Message | What to do |
+| --- | --- |
+| Indent the lines that belong to this “if”. | The line under an `if`, `else` or `for` starts further in |
+| This line is indented, but nothing above it opens a block. | Take the spaces off its start |
+| This line's indentation does not match any block above it. | Line it up with the block it belongs to |
+| This “else” has no “if” above it. | The `else` goes at the same indent as its `if` |
+| A function is defined outside any block. | Move the `fn` line to the top of the script |
+| A bracket is opened but never closed. | Count the `(` and `[` |
+| This text has no closing quote. | Texts start and end with the same quote, on one line |
+| Expected …, found …. / Unexpected …. | Something is missing or extra just before the thing it names |
+
+## Too much
+
+| Message | What to do |
+| --- | --- |
+| This script does too much work for this many bars. | Shorten loops and lengths. `highest(high, 200)` beats a loop of 200 |
+| This script took longer than 4 seconds, so it was stopped. | The same |
+| f calls itself without end. | A function can't call itself; there is no way for it to stop |
+| This expression is nested too deeply. | Give the inner parts names |
+| A script draws at most 24 lines. | Drop some, or split it in two scripts |
+
+## The one warning
+
+> Line 7: ema runs only when its block does, so it misses bars. Compute it above the block and use the result inside.
+
+The script still runs. But an average inside an `if` only takes in the bars where the `if` was true, which is hardly ever what you meant. Move it up and give it a name:
+
+```qrdx
+// Before: atr only sees the bars with a cross
+//   if crossover(fast, slow)
+//     buy("Up", stop: close - 2 * atr(14))
+
+fast = ema(close, 9)
+slow = ema(close, 21)
+risk = atr(14)
+if crossover(fast, slow)
+  buy("Up", stop: close - 2 * risk)
+```
+
+## Limits
+
+| What | At most |
+| --- | --- |
+| Length of a script | 20,000 characters |
+| Lines drawn | 24 |
+| Marks | 1,000; later ones aren't drawn |
+| Bars looked back by a function | 1,000 |
+| Titles, labels and texts | 60 characters; the rest is cut |
+| Time for one run | 4 seconds |
+| Work for one run | 12 million steps, where a step is about one value or operator |
+
+A usual script on a few hundred bars takes a few thousandths of a second.
+
+## What a script can't reach
+
+Nothing outside the bars it is given: not your wallet, your balances or your orders, not the page, not the network, not other scripts. It is not JavaScript and is never run as such; Trade reads it and works it out itself, on a separate thread. That is why opening somebody else's script is safe, and why there is no way to add a feature the language doesn't have.

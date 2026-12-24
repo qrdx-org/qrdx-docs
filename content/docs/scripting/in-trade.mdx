@@ -1,0 +1,72 @@
+---
+title: Scripts in Trade
+description: The Scripts tab, from the library to sharing a link. What is saved where, and what happens when a script signals.
+icon: Library
+open: Open the chart
+openUrl: https://trade.qrdx.org/perps/btc/usd
+---
+
+Press **Scripts** in the chart's toolbar, or the **Scripts** tab under the chart. It is there on every spot and perps market, with or without a wallet connected.
+
+## Your library
+
+The list on the left holds your own scripts first, then five examples.
+
+- **New script** starts one with a single line in it.
+- **Examples** can be read and run as they are. Change the text of one and Trade makes a copy of yours, so the original stays. Changing an example's settings does not copy it.
+- Rename a script by typing over its name. The bin deletes it, straight away.
+
+<Callout type="warn" title="Scripts are kept in this browser">
+They are not tied to your account and not sent to a server. Another browser won't have them, and clearing this site's data deletes them. For one you would miss, keep a [link to it](#share-a-script) or a copy of the text.
+</Callout>
+
+## On chart
+
+**On chart** draws the script on the chart you are looking at, and keeps doing so when you change market or interval. It re-runs as prices arrive, at most once a second. The newest bar is still forming, so what is drawn on it can change; [signals never come from it](/docs/scripting/execution#the-forming-bar).
+
+With **On chart** off, the script still runs while the tab is open, so you can read its result without it covering the chart.
+
+## Results, Trades, Settings
+
+| Tab | What it holds |
+| --- | --- |
+| Results | The tested balance and its figures, the last signal, and any warnings. An indicator shows what it draws instead. |
+| Trades | Every simulated trade, newest first: side, in, out, bars held and net. Point at a row for why it closed. |
+| Settings | The script's own [inputs](/docs/scripting/drawing#settings), then the costs used in the test. |
+
+The costs start at what you would really pay: your taker fee on perps, and on spot the fee of the market's cheapest pool, or 0.3% when it has none. Slippage starts at 0.05%. You can set both. What each figure means is in [Testing a strategy](/docs/scripting/strategies#reading-the-result).
+
+## When it signals
+
+While a script is **On chart** and the page is open, Trade tells you when a bar closes with a new signal or a new [alert](/docs/scripting/drawing#alerts): a note in the page, and a browser notification if you allowed them. Signals that were already on the chart when you turned the script on are not announced.
+
+**Fill ticket** copies the newest signal into the order form:
+
+| Signal | What the form gets |
+| --- | --- |
+| `buy` | A limit buy at the signal's price, with its target as take profit and its stop as stop loss |
+| `sell` on perps | A limit sell at the signal's price, the same way |
+| `exit`, or `sell` on spot | A market order that closes the position. On perps it is **reduce only**, so it can't open the other side |
+
+A spot limit order can't always carry a take profit and a stop loss. When it can't, the form becomes a market order and says so.
+
+It doesn't fill in a size and it doesn't send anything. You check it and place it. See [spot orders](/docs/guides/spot-trading) and [perps orders](/docs/guides/perpetuals) for what happens then.
+
+<Callout title="Nothing runs while the page is closed">
+Scripts run in your browser. With the tab closed there is nobody to watch the price, so there are no notes and no notifications. A stop that must work while you sleep is a [stop order on the chain](/docs/guides/perpetuals), not a script.
+</Callout>
+
+## Share a script
+
+The share button next to the script's name copies a link. The script itself is inside the link, after the `#`, which browsers don't send to servers.
+
+Whoever opens it gets the script in their editor, **not** on their chart, and sees the code first. Inputs you changed are not included, only the text. **Open in Trade** on the examples in these docs works the same way.
+
+## Keyboard
+
+| Key | In the editor |
+| --- | --- |
+| <kbd>Tab</kbd> | Two spaces |
+| <kbd>Enter</kbd> | A new line at the same indent, one step in after `if`, `else` and `for` |
+| <kbd>Esc</kbd> | Leaves the editor, so <kbd>Tab</kbd> moves through the page again |
+| <kbd>Ctrl</kbd> <kbd>Z</kbd> | Undo, as in any text box |

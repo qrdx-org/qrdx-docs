@@ -1,0 +1,106 @@
+---
+title: Testing a strategy
+description: What buy, sell, exit and protect do, exactly how a tested trade is filled, and how to read the result without fooling yourself.
+icon: FlaskConical
+---
+
+A script that signals is tested on the bars the chart holds. The test follows a few plain rules, and you can try each of them here: click a bar to signal on it, then drag the stop and the target.
+
+<FillLab />
+
+## Signals
+
+| Function | On perps | On spot |
+| --- | --- | --- |
+| `buy("Label", stop:, target:)` | Opens a long. Closes a short first | Buys |
+| `sell("Label", stop:, target:)` | Opens a short. Closes a long first | Sells what it holds. Never goes short |
+| `exit("Label")` | Closes either | Sells what it holds |
+| `protect(stop:, target:)` | Moves the open trade's stop or target | The same |
+
+One trade at a time, always with the whole balance. There is no adding to a position and no part exit.
+
+- **A repeated signal isn't a new one.** Saying `buy` again while long does nothing, except that a `stop:` or `target:` on it replaces the old one.
+- **The opposite signal turns round.** On perps, `sell` while long closes the long and opens a short at the same open.
+- **The last signal on a bar wins** when more than one is made.
+
+## How a trade is filled
+
+| Event | Price | Slippage |
+| --- | --- | --- |
+| Signal | The next bar's open | Against you |
+| Stop | The stop, or the bar's open when it gapped past it | Against you |
+| Target | The target, or the bar's open when it gapped past it | None: it is a resting order |
+
+- **The fee** is taken on every fill, in and out.
+- **A bar that reaches both the stop and the target counts as the stop.** The bar doesn't say which came first, so the test takes the worse one.
+- **The bar it buys on counts too.** A trade can open and be stopped inside the same bar.
+- **Funding isn't included.** On perps, holding a position also pays or earns [funding](/docs/guides/perpetuals). The longer a strategy holds, the more that matters.
+- **There is no leverage** in the test. Net is what the whole balance would have done at 1×.
+
+## Moving a stop
+
+`protect` changes the open trade. Called on every bar, it makes a trailing stop:
+
+<ScriptLab example="breakout" />
+
+It takes effect from the next bar on, because the current one is already over. If a new stop is on the wrong side of the price, the trade is closed at the next open.
+
+`protect` moves the stop to wherever you say, including further away. To let it only rise, keep the highest one yourself, as this example does with `max`.
+
+## Reading the result
+
+| Figure | What it is |
+| --- | --- |
+| Net result | What the balance gained or lost over these bars, each trade putting in all of it, after fees and slippage. An open trade counts at the last close |
+| Holding instead | The same bars, bought at the first open and just held. No costs |
+| Trades | Finished ones |
+| Won | The part of them that ended above zero after costs |
+| Profit factor | All gains over all losses. Above 1 made money. Empty without a loss |
+| Worst fall | The deepest drop of the balance from an earlier high, open trades included |
+| Average | The average finished trade |
+| In a trade | The part of the bars spent holding one |
+
+The line is the balance, bar by bar. Point at it to read a value.
+
+## What the test can't tell you
+
+It uses real prices and no hindsight, and it is still a guess about the past.
+
+- **It assumes you were filled.** On a thin book, the size you trade moves the price. The slippage setting is one number for every trade; the market's is not.
+- **It sees only the open, high, low and close.** What happened inside a bar is unknown. A stop and a target closer together than a normal bar are decided by the “worse one” rule, not by the market.
+- **It is short.** A few hundred bars of 1h is under two weeks, and all of it may be one trend. Try the other intervals and markets.
+- **You are part of it.** Every setting you tried and dropped is a test too. After fifty tries, the best one looks good by luck alone.
+
+<Callout type="warn" title="Index bars aren't QRDX fills">
+On BTC, ETH and SOL the longest history is the **index**: prices from outside exchanges, marked as such on the chart. It is right for judging a rule. It is not a record of what this market's book would have paid.
+</Callout>
+
+## A fair way to go about it
+
+<Steps>
+<Step>
+### Say why it should work
+
+One sentence, before any number. “After a quiet spell, moves run” can be wrong, but it can be tested.
+</Step>
+<Step>
+### Use few settings
+
+Each one is another way to fit the past. Two or three is plenty.
+</Step>
+<Step>
+### Look for a plateau
+
+Move a setting a little each way. If 9 works and 8 and 10 don't, 9 was luck.
+</Step>
+<Step>
+### Raise the costs
+
+Double the fee and the slippage under **Settings**. A rule that only works for free doesn't work.
+</Step>
+<Step>
+### Watch it live
+
+Leave it **On chart** for a while and compare the notes with what you would have done. On the [testnet](/docs/get-started/networks), acting on them costs nothing.
+</Step>
+</Steps>

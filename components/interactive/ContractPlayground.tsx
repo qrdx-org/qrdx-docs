@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ExternalLink, FileCode2, Loader2, Play, Plug, Rocket, ShieldCheck } from 'lucide-react';
+import { ExternalLink, FileCodeCorner, Loader2, Play, Plug, Rocket, ShieldCheck } from 'lucide-react';
 import {
   decodeEventLog,
   decodeFunctionResult,
@@ -17,6 +17,7 @@ import { NetworkPicker, rpcRequest, useNetwork, type DocsNetwork } from './netwo
 import { compileSolidity, EVM_VERSION, MAX_CODE_SIZE, SOLC_VERSION, type CompileResult } from './solc';
 import { TEMPLATES } from './contracts';
 import { connectQrdx, findQrdxWallet, switchChain, walletChainId, walletError, type Eip1193, type QrdxAccount } from './wallet';
+import { LineTabs, Segment } from '@/components/site/controls';
 import { apps } from '@/lib/shared';
 
 type Signer = 'pq' | 'classic';
@@ -204,48 +205,44 @@ export function ContractPlayground({ template = 'counter' }: { template?: string
   const errors = compiled?.diagnostics.filter((d) => d.severity === 'error') ?? [];
 
   return (
-    <div className="not-prose my-6 overflow-hidden rounded-xl border border-fd-border bg-fd-card">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-fd-border px-3 py-2 text-xs">
+    <div className="not-prose my-8 overflow-hidden rounded-xl border bg-card">
+      <div className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-b px-4 py-1.5 text-[13px]">
         <span className="inline-flex items-center gap-2 font-medium">
-          <FileCode2 className="h-3.5 w-3.5" /> Solidity playground
-          <span className="font-normal text-fd-muted-foreground">
+          <FileCodeCorner className="h-3.5 w-3.5" /> Solidity playground
+          <span className="font-mono text-[11px] font-normal text-muted-foreground max-sm:hidden">
             solc {SOLC_VERSION} · EVM {EVM_VERSION}
           </span>
         </span>
         <span className="flex items-center gap-2">
-          <select
-            aria-label="Template"
-            value={templateId}
-            onChange={(e) => {
-              const t = TEMPLATES.find((x) => x.id === e.target.value)!;
-              setTemplateId(t.id);
-              setSource(t.source);
-              setCompiled(null);
-            }}
-            className="cursor-pointer rounded-md border border-fd-border bg-fd-background px-1.5 py-0.5 text-xs outline-none hover:bg-fd-accent"
-          >
-            {TEMPLATES.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.label}
-              </option>
-            ))}
-          </select>
           <NetworkPicker />
         </span>
       </div>
 
+      <LineTabs
+        label="Template"
+        className="h-10 border-b px-1"
+        tabs={TEMPLATES.map((t) => ({ id: t.id as string, label: t.label }))}
+        value={templateId}
+        onChange={(id) => {
+          const t = TEMPLATES.find((x) => x.id === id)!;
+          setTemplateId(t.id);
+          setSource(t.source);
+          setCompiled(null);
+        }}
+      />
+
       <CodeEditor value={source} onChange={setSource} language="solidity" onRun={compile} minHeight="260px" />
 
-      <div className="flex flex-wrap items-center gap-3 border-t border-fd-border px-3 py-2 text-xs">
+      <div className="flex flex-wrap items-center gap-3 border-t px-3 py-2 text-xs">
         <button
           type="button"
           onClick={compile}
           disabled={compiling}
-          className="inline-flex items-center gap-1.5 rounded-md bg-fd-primary px-3 py-1.5 font-medium text-fd-primary-foreground hover:opacity-90 disabled:opacity-60"
+          className="press inline-flex h-8 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-medium text-primary-foreground disabled:opacity-60"
         >
           {compiling ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />} Compile
         </button>
-        <span className="text-fd-muted-foreground">
+        <span className="text-muted-foreground">
           {compiling
             ? compiled
               ? 'Compiling…'
@@ -258,11 +255,11 @@ export function ContractPlayground({ template = 'counter' }: { template?: string
         </span>
       </div>
 
-      {compileError && <p className="border-t border-fd-border px-3 py-2 text-xs text-ask">{compileError}</p>}
+      {compileError && <p className="border-t px-3 py-2 text-xs text-ask">{compileError}</p>}
       {compiled && compiled.diagnostics.length > 0 && (
-        <ul className="max-h-40 space-y-1 overflow-y-auto border-t border-fd-border px-3 py-2 font-mono text-[11px]">
+        <ul className="max-h-40 space-y-1 overflow-y-auto border-t px-3 py-2 font-mono text-[11px]">
           {compiled.diagnostics.map((d, i) => (
-            <li key={i} className={d.severity === 'error' ? 'text-ask' : d.severity === 'warning' ? 'text-warn' : 'text-fd-muted-foreground'}>
+            <li key={i} className={d.severity === 'error' ? 'text-ask' : d.severity === 'warning' ? 'text-warn' : 'text-muted-foreground'}>
               {d.line ? `line ${d.line}: ` : ''}
               {d.message}
             </li>
@@ -271,14 +268,14 @@ export function ContractPlayground({ template = 'counter' }: { template?: string
       )}
 
       {contract && !errors.length && (
-        <div className="space-y-4 border-t border-fd-border p-3">
+        <div className="space-y-4 border-t p-3">
           <div className="flex flex-wrap items-center gap-3 text-xs">
             {compiled!.contracts.length > 1 && (
               <select
                 aria-label="Contract"
                 value={contract.name}
                 onChange={(e) => (setPicked(e.target.value), setCtorArgs([]))}
-                className="rounded-md border border-fd-border bg-fd-background px-1.5 py-0.5"
+                className="field h-7 px-2"
               >
                 {compiled!.contracts.map((c) => (
                   <option key={c.name}>{c.name}</option>
@@ -286,9 +283,9 @@ export function ContractPlayground({ template = 'counter' }: { template?: string
               </select>
             )}
             <span className="font-medium">{contract.name}</span>
-            <span className="flex min-w-40 flex-1 items-center gap-2 text-fd-muted-foreground">
-              <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-fd-muted">
-                <span className="block h-full bg-fd-foreground/70" style={{ width: `${Math.min(100, (contract.runtimeSize / MAX_CODE_SIZE) * 100)}%` }} />
+            <span className="flex min-w-40 flex-1 items-center gap-2 text-muted-foreground">
+              <span className="h-[3px] flex-1 overflow-hidden rounded-full bg-foreground/12">
+                <span className="block h-full rounded-full bg-foreground transition-[width] duration-700 ease-out-expo" style={{ width: `${Math.min(100, (contract.runtimeSize / MAX_CODE_SIZE) * 100)}%` }} />
               </span>
               <span className="num">
                 {contract.runtimeSize.toLocaleString()} of {MAX_CODE_SIZE.toLocaleString()} bytes of code
@@ -296,26 +293,26 @@ export function ContractPlayground({ template = 'counter' }: { template?: string
             </span>
           </div>
           <details className="text-xs">
-            <summary className="cursor-pointer text-fd-muted-foreground">ABI and bytecode</summary>
-            <pre className="mt-2 max-h-56 overflow-auto rounded-md bg-fd-muted/50 p-2 text-[11px]">{json(contract.abi)}</pre>
-            <pre className="mt-2 max-h-24 overflow-auto break-all whitespace-pre-wrap rounded-md bg-fd-muted/50 p-2 text-[11px]">{contract.bytecode}</pre>
+            <summary className="cursor-pointer text-muted-foreground">ABI and bytecode</summary>
+            <pre className="mt-2 max-h-56 overflow-auto rounded-md bg-foreground/[0.04] p-2 text-[11px]">{json(contract.abi)}</pre>
+            <pre className="mt-2 max-h-24 overflow-auto break-all whitespace-pre-wrap rounded-md bg-foreground/[0.04] p-2 text-[11px]">{contract.bytecode}</pre>
           </details>
 
-          <div className="rounded-lg border border-fd-border p-3">
+          <div className="rounded-xl border p-4">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="inline-flex items-center gap-1.5 font-medium">
                 <Rocket className="h-3.5 w-3.5" /> Deploy to {network.label}
               </span>
               {!account ? (
-                <button type="button" onClick={connect} className="inline-flex items-center gap-1.5 rounded-md border border-fd-border px-2.5 py-1 hover:bg-fd-accent">
+                <button type="button" onClick={connect} className="press inline-flex h-8 items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium hover:border-foreground/40">
                   <Plug className="h-3.5 w-3.5" /> Connect QRDX Wallet
                 </button>
               ) : (
-                <span className="font-mono text-[11px] text-fd-muted-foreground">{signer === 'pq' ? account.pqAddress.slice(0, 14) : account.address.slice(0, 10)}…</span>
+                <span className="font-mono text-[11px] text-muted-foreground">{signer === 'pq' ? account.pqAddress.slice(0, 14) : account.address.slice(0, 10)}…</span>
               )}
             </div>
             {wallet === 'missing' && (
-              <p className="mb-2 text-xs text-fd-muted-foreground">
+              <p className="mb-2 text-xs text-muted-foreground">
                 QRDX Wallet is not in this browser. Install the{' '}
                 <a href={apps.wallet} target="_blank" rel="noopener noreferrer" className="underline">
                   browser extension
@@ -326,24 +323,22 @@ export function ContractPlayground({ template = 'counter' }: { template?: string
             {account && !sameChain && netChain !== null && (
               <p className="mb-2 flex flex-wrap items-center gap-2 text-xs text-warn">
                 The wallet is on another network (chain {walletChain ?? '?'}); this page is on {network.label} (chain {netChain}).
-                <button type="button" onClick={() => wallet && wallet !== 'missing' && switchChain(wallet, netChain).catch((e) => setDeploy({ phase: 'error', text: walletError(e) }))} className="rounded-md border border-fd-border px-2 py-0.5 text-fd-foreground hover:bg-fd-accent">
+                <button type="button" onClick={() => wallet && wallet !== 'missing' && switchChain(wallet, netChain).catch((e) => setDeploy({ phase: 'error', text: walletError(e) }))} className="press inline-flex h-7 items-center rounded-full border px-3 font-medium text-foreground hover:border-foreground/40">
                   Switch the wallet
                 </button>
               </p>
             )}
-            <div className="mb-3 inline-flex rounded-md border border-fd-border p-0.5 text-xs">
-              {(
-                [
-                  ['pq', 'Post-quantum (0x51)'],
-                  ['classic', 'Classic key'],
-                ] as const
-              ).map(([k, label]) => (
-                <button key={k} type="button" onClick={() => setSigner(k)} className={`rounded px-2.5 py-1 ${signer === k ? 'bg-fd-primary text-fd-primary-foreground' : 'text-fd-muted-foreground hover:text-fd-foreground'}`}>
-                  {label}
-                </button>
-              ))}
-            </div>
-            <p className="mb-3 text-[11px] leading-relaxed text-fd-muted-foreground">
+            <Segment
+              label="Sign with"
+              className="mb-3"
+              value={signer}
+              onChange={setSigner}
+              options={[
+                { value: 'pq', label: 'Post-quantum (0x51)' },
+                { value: 'classic', label: 'Classic key' },
+              ]}
+            />
+            <p className="mb-3 text-[11px] leading-relaxed text-muted-foreground">
               {signer === 'pq'
                 ? "Signed with the account's ML-DSA-65 key. The contract's msg.sender is the account's 20-byte ID" + (account ? ` (${account.pqAccountId.slice(0, 10)}…)` : '') + '.'
                 : "Signed with the account's secp256k1 key, as on Ethereum. msg.sender is its 0x address."}
@@ -351,13 +346,13 @@ export function ContractPlayground({ template = 'counter' }: { template?: string
             {(ctor?.inputs ?? []).length > 0 && (
               <div className="mb-3 grid gap-2 sm:grid-cols-2">
                 {ctor!.inputs.map((p, i) => (
-                  <label key={i} className="text-[11px] text-fd-muted-foreground">
+                  <label key={i} className="text-[11px] text-muted-foreground">
                     {p.name || `arg ${i}`} <span className="font-mono">{p.type}</span>
                     <input
                       value={ctorArgs[i] ?? ''}
                       placeholder={placeholder(p)}
                       onChange={(e) => setCtorArgs((a) => Object.assign([...a], { [i]: e.target.value }))}
-                      className="mt-0.5 w-full rounded-md border border-fd-border bg-fd-background px-2 py-1 font-mono text-xs text-fd-foreground outline-none"
+                      className="mt-0.5 w-full field h-8 px-2.5 font-mono text-xs outline-none"
                     />
                   </label>
                 ))}
@@ -367,12 +362,12 @@ export function ContractPlayground({ template = 'counter' }: { template?: string
               type="button"
               onClick={doDeploy}
               disabled={!account || !sameChain || deploy?.phase === 'wallet' || deploy?.phase === 'pending'}
-              className="inline-flex items-center gap-1.5 rounded-md bg-fd-primary px-3 py-1.5 text-xs font-medium text-fd-primary-foreground hover:opacity-90 disabled:opacity-50"
+              className="press inline-flex h-8 items-center gap-1.5 rounded-full bg-primary px-4 text-xs font-medium text-primary-foreground disabled:opacity-60"
             >
               {deploy?.phase === 'wallet' || deploy?.phase === 'pending' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Rocket className="h-3.5 w-3.5" />} Deploy
             </button>
             {deploy && (
-              <p className={`mt-2 text-xs ${deploy.phase === 'error' ? 'text-ask' : 'text-fd-muted-foreground'}`}>
+              <p className={`mt-2 text-xs ${deploy.phase === 'error' ? 'text-ask' : 'text-muted-foreground'}`}>
                 {deploy.text}{' '}
                 {deploy.hash && (
                   <a href={`${network.explorer}/tx/${deploy.hash}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 underline">
@@ -386,9 +381,9 @@ export function ContractPlayground({ template = 'counter' }: { template?: string
                 value={atAddress}
                 onChange={(e) => setAtAddress(e.target.value)}
                 placeholder={`Or use ${contract.name} at an address: 0x…`}
-                className="min-w-0 flex-1 rounded-md border border-fd-border bg-fd-background px-2 py-1 font-mono text-xs outline-none"
+                className="min-w-0 flex-1 field h-8 px-2.5 font-mono text-xs outline-none"
               />
-              <button type="button" onClick={loadAt} className="rounded-md border border-fd-border px-2.5 py-1 hover:bg-fd-accent">
+              <button type="button" onClick={loadAt} className="press inline-flex h-8 items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium hover:border-foreground/40">
                 Load
               </button>
             </div>
@@ -397,7 +392,7 @@ export function ContractPlayground({ template = 'counter' }: { template?: string
       )}
 
       {deployed.length > 0 && (
-        <div className="space-y-3 border-t border-fd-border p-3">
+        <div className="space-y-3 border-t p-3">
           {deployed.map((d, i) => (
             <Instance key={`${d.address}-${i}`} d={d} network={network} from={from} send={account ? send : null} onForget={() => remember(deployed.filter((_, j) => j !== i))} />
           ))}
@@ -423,21 +418,21 @@ function Instance({
 }) {
   const fns = useMemo(() => d.abi.filter((x): x is AbiFunction => x.type === 'function'), [d.abi]);
   return (
-    <div className="rounded-lg border border-fd-border">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-fd-border px-3 py-2 text-xs">
+    <div className="rounded-lg border">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b px-3 py-2 text-xs">
         <span className="inline-flex items-center gap-2">
           <ShieldCheck className="h-3.5 w-3.5" />
           <span className="font-medium">{d.name}</span>
-          <a href={`${network.explorer}/address/${d.address}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 font-mono text-[11px] text-fd-muted-foreground underline">
+          <a href={`${network.explorer}/address/${d.address}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 font-mono text-[11px] text-muted-foreground underline">
             {d.address.slice(0, 10)}…{d.address.slice(-6)} <ExternalLink className="h-3 w-3" />
           </a>
-          <span className="text-[10.5px] text-fd-muted-foreground">{d.signer === 'pq' ? 'deployed post-quantum' : 'deployed with the classic key'}</span>
+          <span className="text-[10.5px] text-muted-foreground">{d.signer === 'pq' ? 'deployed post-quantum' : 'deployed with the classic key'}</span>
         </span>
-        <button type="button" onClick={onForget} className="text-[11px] text-fd-muted-foreground hover:text-fd-foreground">
+        <button type="button" onClick={onForget} className="text-[11px] text-muted-foreground hover:text-foreground">
           Forget
         </button>
       </div>
-      <div className="divide-y divide-fd-border">
+      <div className="divide-y divide-border">
         {fns.map((f, i) => (
           <Fn key={`${f.name}-${i}`} f={f} d={d} network={network} from={from} send={send} />
         ))}
@@ -510,7 +505,7 @@ function Fn({
           onClick={run}
           disabled={busy || (!read && !send)}
           title={!read && !send ? 'Connect the wallet to send' : undefined}
-          className={`inline-flex min-w-24 items-center justify-center gap-1 rounded-md px-2.5 py-1 font-mono disabled:opacity-50 ${read ? 'border border-fd-border hover:bg-fd-accent' : 'bg-fd-primary text-fd-primary-foreground hover:opacity-90'}`}
+          className={`press inline-flex h-8 min-w-24 items-center justify-center gap-1.5 rounded-full px-3.5 font-mono disabled:opacity-50 ${read ? 'border hover:border-foreground/40' : 'bg-primary text-primary-foreground'}`}
         >
           {busy && <Loader2 className="h-3 w-3 animate-spin" />}
           {f.name}
@@ -521,16 +516,16 @@ function Fn({
             value={args[i] ?? ''}
             onChange={(e) => setArgs((a) => Object.assign([...a], { [i]: e.target.value }))}
             placeholder={`${p.name || `arg ${i}`}: ${placeholder(p)}`}
-            className="min-w-32 flex-1 rounded-md border border-fd-border bg-fd-background px-2 py-1 font-mono text-xs outline-none"
+            className="min-w-32 flex-1 field h-8 px-2.5 font-mono text-xs outline-none"
           />
         ))}
         {f.stateMutability === 'payable' && (
-          <input value={value} onChange={(e) => setValue(e.target.value)} placeholder="value, wei" className="w-28 rounded-md border border-fd-border bg-fd-background px-2 py-1 font-mono text-xs outline-none" />
+          <input value={value} onChange={(e) => setValue(e.target.value)} placeholder="value, wei" className="w-28 field h-8 px-2.5 font-mono text-xs outline-none" />
         )}
-        <span className="text-[10.5px] text-fd-muted-foreground">{read ? 'read' : 'write: approve in the wallet'}</span>
+        <span className="text-[10.5px] text-muted-foreground">{read ? 'read' : 'write: approve in the wallet'}</span>
       </div>
       {out && (
-        <pre className={`mt-1.5 whitespace-pre-wrap break-all rounded-md bg-fd-muted/50 px-2 py-1 text-[11px] ${out.ok ? '' : 'text-ask'}`}>
+        <pre className={`mt-1.5 whitespace-pre-wrap break-all rounded-md bg-foreground/[0.04] px-2 py-1 text-[11px] ${out.ok ? '' : 'text-ask'}`}>
           {out.text}
           {out.hash && (
             <>

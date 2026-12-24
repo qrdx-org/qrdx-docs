@@ -1,0 +1,79 @@
+---
+title: Coming from Pine Script
+description: What you can paste as it is, what to change, and what isn't here.
+icon: ArrowLeftRight
+---
+
+If you have written for other charts, most of this will look familiar. The idea is the same: one pass per bar, history in square brackets, averages that remember. QRDX Script is much smaller, and is its own language, not a copy of Pine Script®.
+
+## Works as it is
+
+- `ta.` and `math.` in front of a function are ignored, so `ta.ema(close, 9)` and `math.max(a, b)` run.
+- `input.int(…)`, `input.float(…)` and `input.bool(…)` are read as `input(…)`.
+- `:=` sets a name again, the same as `=`.
+- `x[1]`, `na`, `nz`, `cond ? a : b`, `and`, `or`, `not`, `var`, `+=`, `//` comments.
+- Options may be written with `=` as well as `:`, as in `plot(close, color = "red")`.
+
+## Change these
+
+| Pine Script | Here |
+| --- | --- |
+| `//@version=…`, `indicator(…)`, `strategy(…)` | Leave them out. The version line is a comment and does no harm |
+| `input.int(14, "Length")` | `input("Length", 14)`: the name comes first |
+| `minval=`, `maxval=` | `min:`, `max:` |
+| `strategy.entry("Long", strategy.long)` | `buy("Long")` |
+| `strategy.entry("Short", strategy.short)` | `sell("Short")` |
+| `strategy.close("Long")`, `strategy.close_all()` | `exit()` |
+| `strategy.exit("X", stop=s, limit=t)` | `protect(stop: s, target: t)`, or `stop:` and `target:` on the `buy` |
+| `strategy.position_size > 0` | `position > 0` |
+| `strategy.position_avg_price` | `entry_price` |
+| `plotshape(cond, …)`, `plotchar(…)`, `label.new(…)` | `mark(cond, "Text")` |
+| `alertcondition(cond, …)`, `alert(…)` | `alert(cond, "Text")` |
+| `color.red`, `color.new(…)` | `"red"`, `"#rrggbb"` |
+| `overlay=false` | `pane: "name"` on the plot |
+| `f(x) => x * 2` | `fn f(x) = x * 2` |
+| `for i = 0 to 9 by 2` | `for i = 0 to 9`, always one at a time |
+| `ta.atr(14)`, `ta.vwap` | `atr(14)`, `vwap()` |
+| `[m, s, h] = ta.macd(close, 12, 26, 9)` | `m = macd(close, 12, 26)`, then `s = ema(m, 9)` |
+| `ta.stoch(close, high, low, 14)` | `stoch(14)` |
+| `ta.supertrend(3, 10)` | `supertrend(3, 10)`, which gives the line only |
+| `dayofweek` | `weekday`, where Monday is 1 |
+
+## Side by side
+
+A Pine Script strategy, and the same one here:
+
+```text
+//@version=5
+strategy("Cross", overlay=true)
+len = input.int(20, "Length", minval=1)
+basis = ta.sma(close, len)
+plot(basis, "Basis", color=color.orange)
+if ta.crossover(close, basis)
+    strategy.entry("Long", strategy.long)
+if ta.crossunder(close, basis)
+    strategy.close("Long")
+```
+
+<ScriptLab title="Cross" code={`len = input("Length", 20, min: 1, max: 200)
+basis = ta.sma(close, len)
+plot(basis, "Basis", color: "orange")
+if ta.crossover(close, basis)
+    buy("Long")
+if ta.crossunder(close, basis)
+    exit("Out")
+`} />
+
+## Differences worth knowing
+
+- **Fills.** Both fill at the next bar's open. Here slippage and a fee are on from the start; set them to 0 to compare with a test that has none.
+- **A bar with both the stop and the target** counts as the stop. Other testers may guess from the bar's shape.
+- **`and`, `or` and `? :`** work out both sides every time, so an average on the right of an `and` never misses a bar.
+- **Whole numbers don't exist.** `5 / 2` is 2.5. Use `floor` when you want 2.
+- **History grows with the chart.** The first bar is the oldest one loaded, so a long average can differ a little from a chart that goes back years.
+
+## Not here
+
+Other symbols or timeframes in one script, arrays and matrices, types and objects, libraries, tables and boxes, `switch` and `while`, several positions at once, part exits, and live orders. That last one is on purpose: [a script never places an order](/docs/scripting).
+
+<small>Pine Script is a trademark of TradingView, Inc. QRDX is not connected with TradingView.</small>

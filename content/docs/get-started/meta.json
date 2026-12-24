@@ -1,8 +1,13 @@
 {
+  "title": "Start here",
+  "root": true,
   "icon": "Rocket",
   "pages": [
+    "../index",
     "quickstart",
     "networks",
-    "glossary"
+    "glossary",
+    "---Project---",
+    "../roadmap"
   ]
 }

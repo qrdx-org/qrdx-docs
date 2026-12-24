@@ -1,20 +1,27 @@
 {
+  "title": "Use QRDX",
+  "root": true,
   "icon": "Compass",
   "pages": [
+    "---Wallet---",
     "wallet",
-    "spot-trading",
-    "liquidity",
-    "perpetuals",
-    "sub-accounts",
     "account-control",
     "names",
-    "staking",
-    "governance",
-    "bridge",
     "quantum-migration",
+    "---Trade---",
+    "spot-trading",
+    "chart",
+    "perpetuals",
+    "portfolio",
+    "sub-accounts",
+    "---Earn and create---",
+    "liquidity",
+    "staking",
     "launch-a-token",
     "nfts",
-    "portfolio",
-    "explorer"
+    "---The network---",
+    "explorer",
+    "bridge",
+    "governance"
   ]
 }

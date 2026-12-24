@@ -1,9 +1,14 @@
 {
-  "icon": "BookMarked",
+  "title": "Reference",
+  "root": true,
+  "icon": "BookBookmark",
   "pages": [
     "json-rpc",
     "rest",
     "operations",
-    "errors"
+    "errors",
+    "---Elsewhere---",
+    "[QRDX Script functions](/docs/scripting/functions)",
+    "[Trade API](/docs/build/trade-api)"
   ]
 }

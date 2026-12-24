@@ -1,0 +1,111 @@
+---
+title: Drawing on the chart
+description: Lines, levels, marks, panes and colours, the settings a reader can change, and alerts.
+icon: PencilRuler
+---
+
+Everything a script shows comes from four functions: `plot`, `hline`, `mark` and `alert`. This one uses all of them.
+
+<ScriptLab title="Everything drawn at once" code={`// RSI in its own pane, with levels and marks
+length = input("Length", 14, min: 2, max: 50)
+low_at = input("Low", 35, min: 5, max: 50)
+r = rsi(close, length)
+
+plot(r, "RSI", pane: "rsi", width: 2, color: r < low_at ? "green" : "fg")
+hline(low_at, "Low", pane: "rsi")
+hline(70, "High", pane: "rsi")
+
+turned = crossover(r, low_at)
+mark(turned, "Turned", color: "green")
+alert(turned, "RSI turned up")
+`} />
+
+## Lines
+
+```qrdx
+plot(x, "Title", color: "orange", width: 2, style: "dash", pane: "price")
+```
+
+| Option | Values | Without it |
+| --- | --- | --- |
+| `"Title"` | Any text, up to 60 characters | “Plot 1”, “Plot 2”… |
+| `color:` | [A name or `"#rrggbb"`](#colours). Can change from bar to bar | The page's ink |
+| `width:` | `1`, `2` or `3` | `1` |
+| `style:` | `"line"`, `"dash"` or `"histogram"` | `"line"` |
+| `pane:` | `"price"`, or any name of your own | `"price"` |
+
+`plot(na)` leaves a gap. This draws the line only while the price is above it:
+
+```qrdx
+base = ema(close, 50)
+plot(close > base ? base : na, "Support")
+```
+
+The title, style, width and pane are taken from the first bar. Only the value and the colour can change along the way.
+
+## Panes
+
+Lines on `"price"` share the price scale. Something on another scale, such as an RSI from 0 to 100, needs its own space under the chart. Give it any name with `pane:`, and everything with the same name is drawn together.
+
+```qrdx
+gap = macd(close, 12, 26)
+plot(gap, "MACD", pane: "macd")
+plot(ema(gap, 9), "Signal", pane: "macd", color: "orange")
+```
+
+## Histograms
+
+Bars from zero up or down. A colour that depends on the value is what makes one readable:
+
+<FnDemo code={'gap = macd(close, 12, 26)\nh = gap - ema(gap, 9)\nplot(h, "Histogram", pane: "macd", style: "histogram", color: h > 0 ? "green" : "red")'} />
+
+## Levels
+
+`hline` draws one straight line across the whole chart at the value it has on the last bar. It is for fixed numbers, such as 30 and 70 on an RSI. For a level that moves, use `plot`.
+
+## Marks
+
+`mark(cond, "Text")` puts a dot on every bar where `cond` is true: under the bar, or over it with `above: true`. The text shows once the chart is zoomed in enough to fit it. Marks are drawn on the price, whatever pane the rest is in.
+
+A condition that stays true marks every bar. To mark only where it starts, ask for the bar where it wasn't true before:
+
+```qrdx
+wild = atr(14) > 1.5 * sma(atr(14), 50)
+mark(wild and not wild[1], "Wild", above: true, color: "orange")
+```
+
+## Colours
+
+| Write | Looks like |
+| --- | --- |
+| `"fg"`, `"ink"`, `"white"`, `"black"` | The page's own ink: white on dark, black on light |
+| `"muted"`, `"gray"`, `"grey"` | Quieter than the rest |
+| `"green"`, `"bid"` | The green of a bid |
+| `"red"`, `"ask"` | The red of an ask |
+| `"orange"`, `"yellow"`, `"warn"` | The warning colour |
+| `"#3b82f6"` | Exactly that, in both themes |
+
+The names follow the theme, so a script made in the dark reads well in the light. A hex colour goes in quotes, since a bare `#` starts a comment. A name it doesn't know is drawn in ink.
+
+## Settings
+
+```qrdx
+length = input("Length", 14, min: 2, max: 100)
+longs_only = input("Longs only", true)
+```
+
+An `input` shows up under **Settings** with its name. With both `min:` and `max:` it gets a slider; a whole-number default moves in whole numbers, and one like `0.5` in tenths. A default of `true` or `false` becomes a switch.
+
+- Two inputs with the same name are the same setting.
+- A value outside `min` and `max` is moved to the nearest end.
+- Write inputs at the top, outside any `if`: they are read on the first bar.
+
+## Alerts
+
+`alert(cond, "Text")` tells you when a bar **closes** with `cond` true: a note in Trade, and a browser notification if you allowed them. The script has to be **On chart** and the page open. It says nothing about older bars; to see those, `mark` the same condition.
+
+Buy and sell signals already come with a note, so they don't need an alert as well.
+
+## How much fits
+
+24 lines and 1,000 marks to a script. Marks after the thousandth aren't drawn, so mark events, not states. See [Errors and limits](/docs/scripting/errors#limits).

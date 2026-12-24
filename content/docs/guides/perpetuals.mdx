@@ -2,6 +2,8 @@
 title: Perpetuals
 description: Deposit collateral, choose leverage, trade, and understand funding and liquidation.
 icon: TrendingUp
+open: Open Perps
+openUrl: https://trade.qrdx.org/perps/btc/usd
 ---
 
 A perpetual future tracks an asset's price with no expiry. You can go long or short with leverage. QRDX perps are matched on an on-chain order book: every trade has a buyer and a seller, so profits are paid by the other side's losses, never minted.
@@ -36,7 +38,7 @@ QRDX Trade offers these where the network's node runs them:
 - **Time in force**: GTC, **Post only** (refused if it would take, so it always pays the maker rate), IOC, and **FOK** (fills whole or not at all). **Hidden** orders match like any other but show nothing in the book; an **iceberg** shows part of its size at a time.
 - **Stop** tab: a stop-loss or take-profit that waits for the **mark price** and then becomes a market order (at most 10 % through the mark) or a limit at the price you give. A buy above the mark or a sell below it is a stop; the others take profit. Margin is checked when it fires.
 - **TP / SL** on an order: a take-profit and a stop-loss sized to it, placed with it; the first to fire cancels the other.
-- A **position's TP / SL** (the positions table, or a take-profit / stop-loss line drawn on the chart): closes the whole position, whatever its size when it fires.
+- A **position's TP / SL** (the positions table, or pulled out of the position's line on [the chart](/docs/guides/chart) and dragged where you want it): closes the whole position, whatever its size when it fires.
 - **TWAP**: a size worked into the market in equal slices over a duration, each slice at most 3 % from the mark.
 - **Edit** changes an order in place; only a smaller size at the same price keeps its place in the queue.
 - **Isolated margin** can be added or taken back on an isolated position.
@@ -55,6 +57,12 @@ QRDX Trade offers these where the network's node runs them:
 ## 4. Watch the position
 
 Your position shows its size, entry price, **mark price**, unrealized PnL, margin and an **estimated liquidation price**: the mark at which the position falls to maintenance margin, holding your other positions at their current marks.
+
+It is a line on [the chart](/docs/guides/chart) as well, with its profit or loss, its liquidation price and its take profit and stop loss. Drag those to move them, or close the position from there.
+
+<Callout title="Have a rule for when to trade?">
+Write it as a [script](/docs/scripting) and see what it would have done on this market's own bars, fees and slippage included. It can tell you when it signals. It never places an order.
+</Callout>
 
 ## Prices
 

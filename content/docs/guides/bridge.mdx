@@ -2,6 +2,8 @@
 title: Bridge
 description: Bring tokens from another chain to QRDX and send them back.
 icon: ArrowLeftRight
+open: See the bridge
+openUrl: https://explorer.qrdx.org/bridge
 ---
 
 The consensus bridge mints a token on QRDX when the validators attest that it was locked in the bridge's lockbox on its home chain, and burns it when it goes back. No key controls the bridged tokens: only the bridge can mint them, and they have no freeze, pause or metadata authority.
@@ -18,13 +20,19 @@ The bridged assets are a chain-spec parameter (`BRIDGE_ASSETS`), so every node a
 2. Validators read the lockbox up to the source chain's **finalized** block, never past it, and attest the deposit in their votes.
 3. When attestations that agree on every field carry more than two thirds of the committee's stake, the token is minted to the recipient. A deposit is minted once, however many attestations follow.
 
+Anyone can also **prove** a deposit instead of waiting for the votes on it: `BRIDGE_PROVE_DEPOSIT` carries a proof of the lockbox's record against a source-chain block the validators have attested.
+
 How long it takes depends mostly on the source chain's finality. Attestations that never reach a quorum are dropped after 24 hours of block time and made again by validators that still see the deposit.
 
-A deposit's id is `<source chain id>:<transaction hash>:<log index>`. Look it up on the [explorer's Bridge page](https://explorer.qrdx.org/bridge), or ask the node:
+The lockbox numbers its deposits, and emits the number in the `Deposit` event of your transaction there. A deposit's id on QRDX is `<source chain id>:<number>`, for example `42161:17`. Look it up on the [explorer's Bridge page](https://explorer.qrdx.org/bridge), or ask the node:
 
-<RpcPlayground method="bridge_getDeposit" params={["42161:0x0000000000000000000000000000000000000000000000000000000000000000:0"]} editable />
+<RpcPlayground method="bridge_getDeposit" params={["42161:17"]} editable />
 
 `minted: true` means it has arrived; `pending` lists the versions of it validators have attested so far.
+
+A deposit is good for a limited time, a week unless the network says otherwise. One that is older is refused here and given back on the source chain. The network can also cap how much of an asset is minted in a day and in all, and a [governance vote](/docs/guides/governance) can pause minting; `bridge_getGuardrails` says what applies now.
+
+<RpcPlayground method="bridge_getGuardrails" />
 
 ## Withdraw: back to the source chain
 

@@ -1,0 +1,20 @@
+{
+  "title": "QRDX Script",
+  "root": true,
+  "icon": "ChartCandlestick",
+  "pages": [
+    "index",
+    "first-script",
+    "in-trade",
+    "---The language---",
+    "language",
+    "execution",
+    "drawing",
+    "strategies",
+    "---Reference---",
+    "functions",
+    "examples",
+    "errors",
+    "from-pine"
+  ]
+}

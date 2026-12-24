@@ -1,0 +1,118 @@
+---
+title: Your first script
+description: From one line to a tested strategy with a stop, in six steps. Every step runs here.
+icon: GraduationCap
+open: Write it in Trade
+openUrl: https://trade.qrdx.org/perps/btc/usd
+---
+
+You will build a simple trend rule: buy when a fast average crosses above a slow one, leave when it crosses back. It is a good first script because everything in the language shows up in it once. It is not advice, and the last step is about why.
+
+<Steps>
+<Step>
+### Draw a line
+
+```qrdx
+plot(ema(close, 9))
+```
+
+A script is read from top to bottom, once for every bar on the chart. `close` is the price that bar ended at. `ema(close, 9)` is the exponential average of the last closes, weighted to about nine bars. `plot` draws whatever number it is given, one point a bar.
+
+<FnDemo code={'plot(ema(close, 9))'} />
+</Step>
+<Step>
+### Give things names
+
+```qrdx
+fast = ema(close, 9)
+slow = ema(close, 21)
+
+plot(fast, "Fast")
+plot(slow, "Slow", color: "muted")
+```
+
+`=` gives a value a name, so you can use it twice. The text after the number is the line's title, shown at the top of the chart. Options such as `color:` come last and are always written with their name.
+
+<FnDemo code={'fast = ema(close, 9)\nslow = ema(close, 21)\n\nplot(fast, "Fast")\nplot(slow, "Slow", color: "muted")'} />
+</Step>
+<Step>
+### Find the moment
+
+```qrdx
+mark(crossover(fast, slow), "Up")
+mark(crossunder(fast, slow), "Down", above: true)
+```
+
+`crossover(a, b)` is true on one bar only: the one where `a` was at or below `b` a bar ago and is above it now. `mark` puts a dot on every bar where that is true.
+
+<FnDemo code={'fast = ema(close, 9)\nslow = ema(close, 21)\nplot(fast, "Fast")\nplot(slow, "Slow", color: "muted")\n\nmark(crossover(fast, slow), "Up")\nmark(crossunder(fast, slow), "Down", above: true)'} />
+</Step>
+<Step>
+### Turn it into a rule
+
+```qrdx
+if crossover(fast, slow)
+  buy("Cross up")
+
+if crossunder(fast, slow)
+  exit("Cross down")
+```
+
+Indented lines belong to the `if` above them and only run when it is true. `buy` signals a long; `exit` closes whatever is open. As soon as a script signals, it has a result: what those trades would have made on these bars.
+</Step>
+<Step>
+### Put a stop on it
+
+```qrdx
+risk = atr(14)
+
+if crossover(fast, slow)
+  buy("Cross up", stop: close - 2 * risk)
+```
+
+`atr(14)` is how far this market usually moves in a bar. Placing the stop two of those below the price keeps it in proportion, whether the market is quiet or wild and whatever the price of the coin.
+
+Notice that `risk` is worked out **above** the `if`. Averages need to see every bar; inside the block this one would only see the bars with a cross.
+</Step>
+<Step>
+### Make the numbers settings
+
+```qrdx
+fast = ema(close, input("Fast", 9, min: 1, max: 100))
+```
+
+`input` makes a number you can change under **Settings** without touching the text. Here is the whole script. Open **Settings**, move the sliders, and watch the result.
+
+<ScriptLab title="My first strategy" code={`// Buy when the fast average crosses above the slow one.
+fast = ema(close, input("Fast", 9, min: 1, max: 100))
+slow = ema(close, input("Slow", 21, min: 2, max: 200))
+risk = atr(14)
+
+plot(fast, "Fast")
+plot(slow, "Slow", color: "muted")
+
+if crossover(fast, slow)
+    buy("Cross up", stop: close - input("Stop, ATRs", 2, min: 0.5, max: 6) * risk)
+
+if crossunder(fast, slow)
+    exit("Cross down")
+`} />
+</Step>
+</Steps>
+
+## Before you believe the result
+
+You just moved sliders until a number looked good. That number describes the bars you were looking at, and nothing else.
+
+- **Change the market and the interval.** A rule that only works on one of them has probably learned that chart, not the market.
+- **Compare it with holding.** The result shows both. Beating zero while the coin rose twice as much is not a win.
+- **Count the trades.** Ten trades can go well by luck. Trade says so when there are fewer than thirty.
+
+[Testing a strategy](/docs/scripting/strategies) explains every figure and every assumption behind it.
+
+## Next
+
+<Cards>
+<Card title="The language" href="/docs/scripting/language" description="The rest of the grammar. It is short." />
+<Card title="Examples" href="/docs/scripting/examples" description="Trade's five examples and small pieces to borrow." />
+</Cards>

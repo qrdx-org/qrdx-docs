@@ -6,8 +6,10 @@ import { type ReactNode } from 'react';
 
 export function Provider({ children }: { children: ReactNode }) {
   return (
-    <RootProvider search={{ SearchDialog }} theme={{ defaultTheme: 'dark' }}>
-      <NetworkProvider>{children}</NetworkProvider>
-    </RootProvider>
+    <NetworkProvider>
+      <RootProvider search={{ SearchDialog }} theme={{ defaultTheme: 'dark' }}>
+        {children}
+      </RootProvider>
+    </NetworkProvider>
   );
 }

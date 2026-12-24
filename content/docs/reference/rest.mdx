@@ -8,6 +8,8 @@ The node's REST API is on the same host as JSON-RPC (testnet: `https://test.qrdx
 
 <Callout type="warn" title="Rate limits">Public nodes limit requests per IP and endpoint. `get_blocks` is also cost-limited: each call costs `offset / 100 + limit / 50` against a budget of 1,000 per IP per hour, so deep or wide block ranges are expensive. Prefer the [transaction index](/docs/build/transaction-history) and [streams](/docs/build/streams).</Callout>
 
+<RefFinder kind="rest" label="Find an endpoint" />
+
 ## Chain
 
 | Endpoint | Params | |

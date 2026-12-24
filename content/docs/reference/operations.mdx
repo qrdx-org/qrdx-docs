@@ -12,6 +12,8 @@ An exchange transaction's `op_type` is the number or the name. Amounts, sizes an
 They arrive with qrdx-node 3.0.0 (the 2026-10 release), from a fresh genesis. A node without them refuses them as an unknown operation type; `perp_getFeeSchedule` answering is a quick check that a node has them. On such a node the exchange's gas floor is 0.1 gwei, and a **trading operation** (an order, cancel, modify, trigger, TWAP, swap, leverage change, or a batch only of those) sent with `gas_price` 0 pays nothing while the account has free actions: `exchange_getFreeActions(address)` says whether its next one would go free, and why not.
 </Callout>
 
+<RefFinder label="Find an operation or a parameter" />
+
 ## Spot
 
 | Op | # | Params | Gas |

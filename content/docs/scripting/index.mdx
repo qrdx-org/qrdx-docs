@@ -1,6 +1,6 @@
 ---
 title: QRDX Script
-description: A small language for the chart. Draw your own indicators, mark the bars you care about, and test a rule on the prices in front of you.
+description: A language for the chart. Draw your own indicators, mark the bars you care about, and test a rule on the prices in front of you.
 icon: ChartCandlestick
 open: Open the chart
 openUrl: https://trade.qrdx.org/perps/btc/usd
@@ -12,10 +12,16 @@ openUrl: https://trade.qrdx.org/perps/btc/usd
 
 ## What a script can do
 
-- **Draw.** Lines, histograms and levels, over the price or in a pane of their own.
-- **Mark.** Point at the bars where something you describe is true.
-- **Test.** Say when to buy and sell, and read what that would have made after fees and slippage.
-- **Tell you.** Get a note when a bar closes with your signal or alert on it.
+<Cards>
+<Card title="Draw" href="/docs/scripting/drawing" description="Lines, bands, zones, labels, painted candles, and a table of figures on the chart." />
+<Card title="Look further" href="/docs/scripting/data" description="Read the daily trend on an hourly chart, or one coin beside another." />
+<Card title="Test" href="/docs/scripting/strategies" description="Entries, waiting orders, sizes by risk, trailing stops, and what it would have made after costs." />
+<Card title="Try every value" href="/docs/scripting/strategies#one-setting-every-value" description="Run the test across a setting, to see whether a result stands or was luck." />
+<Card title="Build on it" href="/docs/scripting/libraries" description="Your own functions, lists and loops, and libraries that scripts share." />
+<Card title="Be told" href="/docs/scripting/drawing#alerts" description="A note when a bar closes with your signal or alert on it." />
+</Cards>
+
+There are 163 functions, from moving averages to candle patterns, and 28 whole scripts to start from.
 
 <Callout title="A script never places an order">
 It can only compute, draw and signal. When it signals, Trade shows a note, and one press copies the signal into the order form. You read it, and you send it from your wallet or you don't. There is no setting that changes this.
@@ -32,7 +38,7 @@ Any one will do: [BTC-USD](https://trade.qrdx.org/perps/btc/usd) has a long hist
 <Step>
 ### Press Scripts
 
-It is in the chart's toolbar, and a tab under the chart. Pick **Moving-average cross** from the examples.
+It is in the chart's toolbar, and a tab under the chart. The examples are sorted by what they are for. Pick **Moving-average cross** under Trend.
 </Step>
 <Step>
 ### Turn on “On chart”
@@ -47,9 +53,11 @@ You don't need an account or a wallet for any of it.
 
 <Cards>
 <Card title="Your first script" href="/docs/scripting/first-script" description="Six short steps from one line to a tested strategy with a stop." />
-<Card title="Scripts in Trade" href="/docs/scripting/in-trade" description="The library, results, settings, notes, sharing, and what is kept where." />
-<Card title="The language" href="/docs/scripting/language" description="Values, names, history, blocks and your own functions, on one page." />
+<Card title="Scripts in Trade" href="/docs/scripting/in-trade" description="The library, the editor, results, settings, notes, sharing, and what is kept where." />
+<Card title="The language" href="/docs/scripting/language" description="Values, names, history, blocks, loops, lists and your own functions, on one page." />
 <Card title="How a script runs" href="/docs/scripting/execution" description="Step through it one bar at a time and see when a signal becomes a trade." />
-<Card title="Functions" href="/docs/scripting/functions" description="All 43, each with what it computes and what it draws." />
+<Card title="Functions" href="/docs/scripting/functions" description="Find any of them by name or by what it does, each drawn on a chart." />
+<Card title="Examples" href="/docs/scripting/examples" description="Whole scripts by what they are for, and pieces to borrow." />
+<Card title="Finding a mistake" href="/docs/scripting/debugging" description="Print values, read them bar by bar, and the usual suspects." />
 <Card title="Coming from Pine Script" href="/docs/scripting/from-pine" description="What carries over, what differs, and what isn't here." />
 </Cards>

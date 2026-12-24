@@ -9,11 +9,15 @@
     "---The language---",
     "language",
     "execution",
+    "data",
+    "libraries",
+    "---Making things---",
     "drawing",
     "strategies",
+    "examples",
+    "debugging",
     "---Reference---",
     "functions",
-    "examples",
     "errors",
     "from-pine"
   ]

@@ -4,14 +4,16 @@ description: What you can paste as it is, what to change, and what isn't here.
 icon: ArrowLeftRight
 ---
 
-If you have written for other charts, most of this will look familiar. The idea is the same: one pass per bar, history in square brackets, averages that remember. QRDX Script is much smaller, and is its own language, not a copy of Pine Script®.
+If you have written for other charts, most of this will look familiar. The idea is the same: one pass per bar, history in square brackets, averages that remember. QRDX Script is its own language, not a copy of Pine Script®, and has less ceremony: no version, no declaration, no types.
 
 ## Works as it is
 
 - `ta.` and `math.` in front of a function are ignored, so `ta.ema(close, 9)` and `math.max(a, b)` run.
-- `input.int(…)`, `input.float(…)` and `input.bool(…)` are read as `input(…)`.
+- `input.int(…)`, `input.float(…)`, `input.bool(…)` and `input.string(…)` are read as `input(…)`.
 - `:=` sets a name again, the same as `=`.
 - `x[1]`, `na`, `nz`, `cond ? a : b`, `and`, `or`, `not`, `var`, `+=`, `//` comments.
+- `for i = 0 to 9 by 2`, `for x in xs`, `while`, `break`, `continue`, `else if`.
+- `[m, s, h] = ta.macd(close, 12, 26, 9)` and the other functions that give several values.
 - Options may be written with `=` as well as `:`, as in `plot(close, color = "red")`.
 
 ## Change these
@@ -20,24 +22,50 @@ If you have written for other charts, most of this will look familiar. The idea 
 | --- | --- |
 | `//@version=…`, `indicator(…)`, `strategy(…)` | Leave them out. The version line is a comment and does no harm |
 | `input.int(14, "Length")` | `input("Length", 14)`: the name comes first |
-| `minval=`, `maxval=` | `min:`, `max:` |
+| `minval=`, `maxval=`, `tooltip=` | `min:`, `max:`, `about:` |
+| `overlay=false` | `pane: "name"` on the plot |
+| `color.red`, `color.new(…)` | `"red"`, `"#rrggbb"`, with `opacity:` on fills and boxes |
+| `color.from_gradient(x, a, b, c1, c2)` | `blend(x, a, b, c1, c2)` |
+| `plotshape(cond, …)`, `plotchar(…)` | `mark(cond, "Text", shape: "up")` |
+| `bgcolor(…)`, `barcolor(…)` | `shade(cond, color: …)`, `paint(cond, color: …)` |
+| `line.new(…)`, `box.new(…)`, `label.new(…)` | `line(…)`, `box(…)`, `label(…)`. Give an `id:` to move one later |
+| `line.delete(l)` | `erase("id")` |
+| `table.new(…)`, `table.cell(…)` | `stat("Name", value)` |
+| `log.info(…)` | `print(x, "Label")` |
+| `alertcondition(cond, …)`, `alert(…)` | `alert(cond, "Text")` |
+| `f(x) => x * 2` | `fn f(x) = x * 2`, or a block with `return` |
+| `array.new_float(5, 0)`, `array.push(a, x)`, `array.get(a, 0)` | `list(5, 0)`, `push(a, x)`, `a[0]` |
+| `import name/lib/1 as l` | `use "lib" as l` |
+| `ta.atr(14)`, `ta.vwap` | `atr(14)`, `vwap()` |
+| `ta.stoch(close, high, low, 14)` | `stoch(14)` |
+| `dayofweek` | `weekday`, where Monday is 1 |
+
+## Other timeframes and symbols
+
+| Pine Script | Here |
+| --- | --- |
+| `request.security(syminfo.tickerid, "D", close[1], lookahead=barmerge.lookahead_on)` | `higher("1d", close)` |
+| `request.security("ETHUSD", timeframe.period, close)` | `market("ETH", close)` |
+
+`higher` always gives the last bar that has closed, so there is no setting to get wrong. See [Other timeframes and markets](/docs/scripting/data).
+
+## Strategies
+
+| Pine Script | Here |
+| --- | --- |
 | `strategy.entry("Long", strategy.long)` | `buy("Long")` |
 | `strategy.entry("Short", strategy.short)` | `sell("Short")` |
+| `limit=`, `stop=` on an entry | `limit:`, `trigger:`. Here `stop:` is where the trade is given up |
 | `strategy.close("Long")`, `strategy.close_all()` | `exit()` |
+| `strategy.close("Long", qty_percent=50)` | `exit("Half", size: 50)` |
 | `strategy.exit("X", stop=s, limit=t)` | `protect(stop: s, target: t)`, or `stop:` and `target:` on the `buy` |
+| `trail_offset=` | `trail:`, a distance in price |
+| `default_qty_type=strategy.percent_of_equity` | `size: 25` |
+| `pyramiding=3` | `add: true` on the entries that may add |
+| `strategy.cancel("Long")` | `cancel("Long")` |
 | `strategy.position_size > 0` | `position > 0` |
 | `strategy.position_avg_price` | `entry_price` |
-| `plotshape(cond, …)`, `plotchar(…)`, `label.new(…)` | `mark(cond, "Text")` |
-| `alertcondition(cond, …)`, `alert(…)` | `alert(cond, "Text")` |
-| `color.red`, `color.new(…)` | `"red"`, `"#rrggbb"` |
-| `overlay=false` | `pane: "name"` on the plot |
-| `f(x) => x * 2` | `fn f(x) = x * 2` |
-| `for i = 0 to 9 by 2` | `for i = 0 to 9`, always one at a time |
-| `ta.atr(14)`, `ta.vwap` | `atr(14)`, `vwap()` |
-| `[m, s, h] = ta.macd(close, 12, 26, 9)` | `m = macd(close, 12, 26)`, then `s = ema(m, 9)` |
-| `ta.stoch(close, high, low, 14)` | `stoch(14)` |
-| `ta.supertrend(3, 10)` | `supertrend(3, 10)`, which gives the line only |
-| `dayofweek` | `weekday`, where Monday is 1 |
+| `strategy.closedtrades`, `strategy.equity` | `trade_count`, `balance` |
 
 ## Side by side
 
@@ -67,13 +95,16 @@ if ta.crossunder(close, basis)
 ## Differences worth knowing
 
 - **Fills.** Both fill at the next bar's open. Here slippage and a fee are on from the start; set them to 0 to compare with a test that has none.
+- **A trade uses the whole balance** unless you give it a `size:` or a `risk:`.
 - **A bar with both the stop and the target** counts as the stop. Other testers may guess from the bar's shape.
-- **`and`, `or` and `? :`** work out both sides every time, so an average on the right of an `and` never misses a bar.
+- **`and`, `or` and `? :`** still work out a side that remembers something when it isn't needed, so an average on the right of an `and` never misses a bar.
 - **Whole numbers don't exist.** `5 / 2` is 2.5. Use `floor` when you want 2.
+- **`x == na` is false**, as every comparison with `na` is. Use `na(x)`.
+- **`xs[1]` on a list** is its second item, not the list a bar ago.
 - **History grows with the chart.** The first bar is the oldest one loaded, so a long average can differ a little from a chart that goes back years.
 
 ## Not here
 
-Other symbols or timeframes in one script, arrays and matrices, types and objects, libraries, tables and boxes, `switch` and `while`, several positions at once, part exits, and live orders. That last one is on purpose: [a script never places an order](/docs/scripting).
+Types and objects, matrices and maps, `switch`, ticks inside a bar, company data such as earnings, several positions at once, and live orders. That last one is on purpose: [a script never places an order](/docs/scripting).
 
 <small>Pine Script is a trademark of TradingView, Inc. QRDX is not connected with TradingView.</small>

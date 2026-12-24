@@ -12,14 +12,15 @@ On each bar, in this order:
 
 1. **Last bar's signal is filled** at this bar's open.
 2. **The stop and the target are checked** against this bar's high and low.
-3. **Your lines run**, top to bottom, with this bar's prices.
-4. Anything they signal waits for the next bar.
+3. **Orders that wait for a price** are filled if this bar reached it.
+4. **Your lines run**, top to bottom, with this bar's prices.
+5. Anything they signal waits for the next bar.
 
 ## Why it fills on the next bar
 
 A rule like `close > sma(close, 20)` needs to know the close. By the time you know it, the bar is over and that price is gone. So the test buys at the first price you could really have had: the open of the bar after.
 
-This is the most common way a test flatters itself, and here it can't be turned off. A script can never see a later bar. `close[-1]` is an error.
+This is the most common way a test flatters itself, and here it can't be turned off. A script can never see a later bar: `close[-1]` is an error, and [`higher`](/docs/scripting/data) only gives longer bars that have closed.
 
 ## The forming bar
 
@@ -37,13 +38,14 @@ That is why a signal never appears and then vanishes. Once it is on the chart, i
 | --- | --- |
 | `x = …` | Worked out again. Its older values are `x[1]`, `x[2]`… |
 | `var x = …` | Keeps its value until a line changes it |
-| `ema(…)`, `highest(…)`… | Each keeps what it needs, for each place it is written |
+| A list in a `var` | Keeps its items, so it can grow from bar to bar |
+| `ema(…)`, `highest(…)`… | Each keeps what it needs, for each place it is written, each turn of a loop and each place your own function is called |
 
 Everything starts over when the script runs again: when you edit it, change a setting, or a new price arrives. Nothing is kept from an earlier run, so the same script on the same bars always gives the same answer.
 
 ## The first bars
 
-`sma(close, 50)` has no value until the fiftieth bar. Until then it is `na`, comparisons with it are false, and nothing signals. `ema`, `rma`, `rsi`, `atr` and `macd` also wait for their length, starting from a plain average of those first bars.
+`sma(close, 50)` has no value until the fiftieth bar. Until then it is `na`, comparisons with it are false, and nothing signals. `ema`, `rma`, `rsi`, `atr` and `macd` also wait for their length, starting from a plain average of those first bars. An average of something that starts late waits from there.
 
 A chart holds a few hundred bars, so a 400-bar average leaves little to test on. Results say how many bars they used.
 

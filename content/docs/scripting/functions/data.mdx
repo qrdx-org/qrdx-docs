@@ -1,0 +1,31 @@
+---
+title: Other bars and markets
+description: Longer timeframes, other coins, and prices chosen by name.
+icon: Layers
+---
+
+These read candles the chart does not hold. How that works, and what they can never do, is in [Other timeframes and markets](/docs/scripting/data).
+
+### higher
+
+`higher("4h", x)`
+
+Works `x` out on longer bars, and gives what it was on the last one that had **closed**. Any interval of whole minutes, hours, days or weeks, up to four weeks: `"15m"`, `"4h"`, `"1d"`, `"1w"`.
+
+<FnDemo name="higher" code={'plot(higher("4h", ema(close, 20)), "EMA 20 of 4h", color: "orange", width: 2, style: "step")\nplot(ema(close, 20), "EMA 20", color: "muted")'} />
+
+### market
+
+`market("ETH", x)`
+
+Works `x` out on another market's bars of the same length. Write a perp as `"ETH"` and a spot pair as `"QRDX/USDC"`. Where that market has no bar at this time it is `na`. It gives nothing on tick bars, which don't line up between markets.
+
+<FnDemo name="market" code={'theirs = market("ETH", close)\nplot(close / theirs, "BTC in ETH", pane: "ratio")'} />
+
+### source
+
+`source("close")`
+
+One of `open`, `high`, `low`, `close`, `volume`, `hl2`, `hlc3` or `ohlc4`, by its name. With an `input` it lets the reader choose what an average is taken of.
+
+<FnDemo name="source" code={'of = source(input("Source", "hlc3", options: ["close", "hl2", "hlc3", "ohlc4"]))\nplot(ema(of, 20), "EMA of it")'} />

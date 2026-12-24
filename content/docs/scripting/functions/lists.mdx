@@ -1,0 +1,145 @@
+---
+title: Lists
+description: Several values under one name, and functions that work on all of them.
+icon: List
+---
+
+A list is written `[1, 2, 3]`, counted from 0, and read with `xs[0]`; `xs[-1]` is the last item. [The language page](/docs/scripting/language#lists) shows how to go through one. A list holds at most 10,000 items.
+
+`push`, `pop`, `shift`, `insert` and `remove` change the list you give them. The others leave it alone and give back a new one.
+
+### list
+
+`list(n, value = na)`
+
+`n` items, all with the same value. For counters: `var by_hour = list(24, 0)`.
+
+<FnDemo name="list" code={'stat("list(4, 0)", list(4, 0))'} />
+
+### steps
+
+`steps(from, to, by = 1)`
+
+Numbers from one to another, both included. It counts down when the second is smaller.
+
+<FnDemo name="steps" code={'stat("steps(10, 50, 10)", steps(10, 50, 10))\nstat("steps(3, 1)", steps(3, 1))'} />
+
+### last
+
+`last(x, bars)`
+
+What `x` was on the last `bars` bars, oldest first. The way from a series to a list. While there are fewer bars, it holds those there are.
+
+<FnDemo name="last" code={'closes = last(close, 5)\nstat("Last five closes", join(map(closes, round), ", "))\nstat("In order", join(sort(map(closes, round)), ", "))'} />
+
+### push
+
+`push(xs, v)`
+
+Adds an item at the end. With `var` a list grows from bar to bar:
+
+<FnDemo name="push" code={'var highs = []\np = pivothigh(high, 5, 5)\nif not na(p)\n  push(highs, round(p))\nstat("Last three swing highs", join(slice(highs, -3), ", "))'} />
+
+### pop
+
+`pop(xs)`
+
+Takes the last item off and gives it back; `na` from an empty list.
+
+<FnDemo name="pop" code={'xs = [1, 2, 3]\nstat("pop(xs)", pop(xs))\nstat("Left", xs)'} />
+
+### shift
+
+`shift(xs)`
+
+Takes the first item off and gives it back. With `push` it keeps the newest few.
+
+<FnDemo name="shift" code={'var kept = []\npush(kept, bar_index)\nif size(kept) > 4\n  shift(kept)\nstat("The last four bars", kept)'} />
+
+### insert
+
+`insert(xs, at, v)`
+
+Puts an item in before the one at that place.
+
+<FnDemo name="insert" code={'xs = [1, 2, 3]\ninsert(xs, 1, 9)\nstat("After insert(xs, 1, 9)", xs)'} />
+
+### remove
+
+`remove(xs, at)`
+
+Takes out the item at a place and gives it back.
+
+<FnDemo name="remove" code={'xs = [1, 2, 3]\nstat("remove(xs, 0)", remove(xs, 0))\nstat("Left", xs)'} />
+
+### size
+
+`size(xs)`
+
+How many items a list has, or how many letters a text.
+
+<FnDemo name="size" code={'stat("size([5, 6, 7])", size([5, 6, 7]))\nstat("size(\'QRDX\')", size("QRDX"))'} />
+
+### slice
+
+`slice(xs, from, to = end)`
+
+From one place up to, but not including, another. A number below zero counts from the end, so `slice(xs, -3)` is the last three.
+
+<FnDemo name="slice" code={'xs = [10, 20, 30, 40, 50]\nstat("slice(xs, 1, 3)", slice(xs, 1, 3))\nstat("slice(xs, -2)", slice(xs, -2))'} />
+
+### sort
+
+`sort(xs, down = false)`
+
+Smallest first, or largest first with `true`. A list of lists is put in order by the first item of each, so `[value, name]` pairs sort by value. Missing values go last.
+
+<FnDemo name="sort" code={'pairs = [[roc(close, 24), "24 bars"], [roc(close, 72), "72 bars"], [roc(close, 168), "168 bars"]]\nbest = sort(pairs, true)[0]\nstat("Best", best[1] + ", " + str(best[0], 1) + "%")'} />
+
+### reverse
+
+`reverse(xs)`
+
+Back to front.
+
+<FnDemo name="reverse" code={'stat("reverse([1, 2, 3])", reverse([1, 2, 3]))'} />
+
+### indexof
+
+`indexof(xs, v)`
+
+The first place that holds the value, or −1.
+
+<FnDemo name="indexof" code={'xs = [4, 8, 6]\nstat("Where the largest is", indexof(xs, max(xs)))'} />
+
+### total
+
+`total(xs)`
+
+The numbers in a list, added up. True counts as 1, so it also counts votes.
+
+<FnDemo name="total" code={'votes = [close > ema(close, 20), close > ema(close, 50), close > ema(close, 100)]\nstat("Averages below the price", total(votes))'} />
+
+### map
+
+`map(xs, f)`
+
+Calls a function on every item and gives a list of the answers. The function can be a built-in or your own, by its name without brackets. Each item keeps its own memory, so averages work.
+
+<FnDemo name="map" code={'fn against(n) = round(percent(close, ema(close, n)), 2)\nstat("From EMA 10, 20, 50, %", map([10, 20, 50], against))'} />
+
+### filter
+
+`filter(xs, f)`
+
+The items for which the function gives true.
+
+<FnDemo name="filter" code={'fn under_price(n) = close > ema(close, n)\nstat("Averages below the price", filter([10, 20, 50, 100], under_price))'} />
+
+### reduce
+
+`reduce(xs, f, start)`
+
+Goes through the list with one value in hand: the function gets what there is so far and the next item, and gives the new one.
+
+<FnDemo name="reduce" code={'fn compound(so_far, r) = so_far * (1 + r / 100)\nmoves = last(roc(close, 1), 24)\nstat("Last 24 bars, compounded", str(100 * (reduce(moves, compound, 1) - 1), 2) + "%")'} />

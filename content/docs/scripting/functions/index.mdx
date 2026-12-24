@@ -1,0 +1,48 @@
+---
+title: Functions
+description: Every function of QRDX Script and every name a bar gives you, found by what it is called or what it does.
+icon: SquareFunction
+---
+
+Each one has its own place on a group's page, with what it computes, when it has no value, and a chart or a figure worked out by the code beside it on Bitcoin's last hours. **Trade** next to an example opens it on a real chart.
+
+<FnIndex />
+
+## Reading a pattern
+
+`supertrend(mult, bars)` is a pattern: what goes between the brackets, and in which order.
+
+| In the pattern | What it means |
+| --- | --- |
+| `x`, `a`, `b` | Any value that changes from bar to bar: a price, an average, a name of your own |
+| `bars` | How far it looks back: a whole number from 1 to 1,000 |
+| `cond` | True or false on each bar |
+| `xs` | A list |
+| `mult = 2` | Can be left out, and is then 2 |
+| `color:` | An option: written with its name, in any order |
+| `[a, b]` | It gives several values: `[a, b] = …` takes them apart |
+
+Everything can also be given by name, which reads better in a long call: `bb(close, bars: 20, mult: 2.5)`.
+
+Functions that look back remember what they need for each place they are written. Work them out above an `if`, not inside it, so that they see every bar; [why](/docs/scripting/language#if).
+
+## The groups
+
+<Cards>
+<Card title="Averages" href="/docs/scripting/functions/averages" description="Plain, exponential, Hull, Kaufman, VWAP and more." />
+<Card title="Trend" href="/docs/scripting/functions/trend" description="Supertrend, ADX, Ichimoku, parabolic stop." />
+<Card title="Momentum" href="/docs/scripting/functions/momentum" description="RSI, MACD, stochastic, CCI and other oscillators." />
+<Card title="Range and bands" href="/docs/scripting/functions/range" description="ATR, Bollinger, Keltner, Donchian, highs and lows." />
+<Card title="Volume" href="/docs/scripting/functions/volume" description="On-balance volume, money flow, busiest prices." />
+<Card title="Statistics" href="/docs/scripting/functions/statistics" description="Deviation, rank, correlation, sums and counts." />
+<Card title="Events" href="/docs/scripting/functions/events" description="Crosses, swings, divergences, bars since." />
+<Card title="Candle patterns" href="/docs/scripting/functions/patterns" description="Doji, hammer, engulfing and others." />
+<Card title="Time" href="/docs/scripting/functions/time" description="New days, sessions and dates." />
+<Card title="Other bars and markets" href="/docs/scripting/functions/data" description="Longer timeframes and other coins." />
+<Card title="Maths" href="/docs/scripting/functions/maths" description="Rounding, limits, powers and logs." />
+<Card title="Text" href="/docs/scripting/functions/text" description="Numbers as words, joining, searching." />
+<Card title="Lists" href="/docs/scripting/functions/lists" description="Make, sort, map and filter." />
+<Card title="Drawing" href="/docs/scripting/functions/drawing" description="Settings, plots, fills, boxes, labels, tables." />
+<Card title="Trading" href="/docs/scripting/functions/trading" description="Entries, exits, waiting orders, stops." />
+<Card title="What each bar gives" href="/docs/scripting/functions/names" description="Prices, time, and the tested trade so far." />
+</Cards>

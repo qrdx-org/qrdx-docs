@@ -1,0 +1,79 @@
+---
+title: Trend
+description: Which way, how strongly, and where a trend would be over.
+icon: TrendingUp
+---
+
+Several of these give more than one value. Take them apart with a name for each, in square brackets: `[up, down] = aroon(25)`. See [lists](/docs/scripting/language#lists).
+
+### supertrend
+
+`supertrend(mult, bars)`
+
+A trailing stop `mult` average ranges away from the middle of the bar. Below the price it only rises, above it only falls, and it changes side when a close goes through it. So `close > supertrend(3, 10)` is an uptrend.
+
+<FnDemo name="supertrend" code={'st = supertrend(3, 10)\nplot(st, "Supertrend", color: close > st ? "green" : "red", width: 2, style: "step")'} />
+
+### psar
+
+`psar(step = 0.02, most = 0.2)`
+
+The parabolic stop. It speeds up by `step` with each new extreme, up to `most`, so it closes in on a trend and is hit when the trend stalls.
+
+<FnDemo name="psar" code={'p = psar()\nplot(p, "PSAR", style: "dots", color: p < close ? "green" : "red", width: 2)'} />
+
+### adx
+
+`adx(bars)`
+
+How strong the trend is, without saying which way. Under 20 there is hardly one; above 25 there is. It is an average of an average, so it needs about twice `bars` before it has a value.
+
+<FnDemo name="adx" code={'a = adx(14)\nplot(a, "ADX", pane: "adx", width: 2, color: a > 25 ? "fg" : "muted")\nhline(25, pane: "adx")'} />
+
+### dmi
+
+`dmi(bars)`
+
+The three lines together: how hard the price pushes up, how hard it pushes down, and the `adx` that measures the gap between them.
+
+<FnDemo name="dmi" code={'[plus, minus, strength] = dmi(14)\nplot(plus, "Up", pane: "dmi", color: "green")\nplot(minus, "Down", pane: "dmi", color: "red")\nplot(strength, "ADX", pane: "dmi", width: 2)'} />
+
+### aroon
+
+`aroon(bars)`
+
+How recent the highest high and the lowest low of the last `bars` bars are. 100 is this bar, 0 is `bars` bars ago.
+
+<FnDemo name="aroon" code={'[up, down] = aroon(25)\nplot(up, "Up", pane: "aroon", color: "green")\nplot(down, "Down", pane: "aroon", color: "red")'} />
+
+### ichimoku
+
+`ichimoku(fast = 9, mid = 26, slow = 52)`
+
+The conversion line, the base line and the two edges of the cloud, all as worked out on this bar. The cloud is usually drawn 26 bars later, so read the edges with `[26]`.
+
+<FnDemo name="ichimoku" code={'[fast, base, a, b] = ichimoku()\nplot(fast, "Conversion", color: "blue")\nplot(base, "Base", color: "orange")\nfill(a[26], b[26], color: a[26] > b[26] ? "green" : "red")'} height={190} />
+
+### vortex
+
+`vortex(bars)`
+
+Two lines that cross when the trend changes hands. The one on top is the trend's.
+
+<FnDemo name="vortex" code={'[plus, minus] = vortex(14)\nplot(plus, "Up", pane: "vortex", color: "green")\nplot(minus, "Down", pane: "vortex", color: "red")'} />
+
+### slope
+
+`slope(x, bars)`
+
+How much the straight line through the last `bars` values climbs in a bar, in the units of `x`. Divide by `atr` to compare markets.
+
+<FnDemo name="slope" code={'s = slope(close, 20) / atr(14)\nplot(s, "Slope, ranges a bar", pane: "slope", style: "histogram", color: s > 0 ? "green" : "red")'} />
+
+### chop
+
+`chop(bars)`
+
+How far the price travelled in all against how far it got. Above about 60 it is going sideways, below about 40 it is going somewhere.
+
+<FnDemo name="chop" code={'c = chop(14)\nplot(c, "Choppiness", pane: "chop")\nhline(61.8, pane: "chop")\nhline(38.2, pane: "chop")\nshade(c > 61.8, color: "orange", opacity: 0.08, pane: "price")'} />

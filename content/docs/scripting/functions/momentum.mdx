@@ -1,0 +1,127 @@
+---
+title: Momentum
+description: How fast the price moves, and when it is stretched.
+icon: Gauge
+---
+
+Most of these swing around a middle or between two ends, so they need a pane of their own: give their plots the same `pane:` name.
+
+### rsi
+
+`rsi(x, bars)`
+
+0 to 100: how much of the recent movement was up. 50 is even. Smoothed with `rma`. When nothing moved at all it is 50.
+
+<FnDemo name="rsi" code={'plot(rsi(close, 14), "RSI", pane: "rsi")\nhline(30, "Low", pane: "rsi")\nhline(70, "High", pane: "rsi")'} />
+
+### macd
+
+`macd(x, fast, slow, signal = off)`
+
+The gap between two exponential averages, `ema(x, fast) − ema(x, slow)`. With a fourth value it gives the line, its signal line and the histogram between them; without one, the line only.
+
+<FnDemo name="macd" code={'[m, s, h] = macd(close, 12, 26, 9)\nplot(h, "Histogram", pane: "macd", style: "histogram", color: h > 0 ? "green" : "red")\nplot(m, "MACD", pane: "macd")\nplot(s, "Signal", pane: "macd", color: "orange")'} />
+
+### ppo
+
+`ppo(x, fast, slow)`
+
+The same gap in percent of the slow average, so a coin at $60,000 and one at $0.60 can be compared.
+
+<FnDemo name="ppo" code={'plot(ppo(close, 12, 26), "PPO, %", pane: "ppo", style: "area")'} />
+
+### stoch
+
+`stoch(bars)`
+
+Where the close sits between the lowest low and the highest high of the last `bars` bars: 0 at the bottom, 100 at the top. It is the raw line; average it for the usual smooth one. In a range of zero it is 50.
+
+<FnDemo name="stoch" code={'k = sma(stoch(14), 3)\nplot(k, "%K", pane: "stoch")\nplot(sma(k, 3), "%D", pane: "stoch", color: "orange")\nhline(20, pane: "stoch")\nhline(80, pane: "stoch")'} />
+
+### stochrsi
+
+`stochrsi(x, rsi_bars, bars)`
+
+Where the RSI sits in its own recent range. It reaches 0 and 100 far more often than the RSI does.
+
+<FnDemo name="stochrsi" code={'plot(sma(stochrsi(close, 14, 14), 3), "Stochastic RSI", pane: "stochrsi")\nhline(20, pane: "stochrsi")\nhline(80, pane: "stochrsi")'} />
+
+### cci
+
+`cci(bars)`
+
+How far the typical price is from its average, measured in its usual distance. Most values are within ±100.
+
+<FnDemo name="cci" code={'c = cci(20)\nplot(c, "CCI", pane: "cci", color: abs(c) > 100 ? "orange" : "fg")\nhline(100, pane: "cci")\nhline(-100, pane: "cci")'} />
+
+### willr
+
+`willr(bars)`
+
+Williams %R. The same measure as `stoch` counted from the top: 0 at the highest high, −100 at the lowest low.
+
+<FnDemo name="willr" code={'plot(willr(14), "%R", pane: "willr")\nhline(-20, pane: "willr")\nhline(-80, pane: "willr")'} />
+
+### cmo
+
+`cmo(x, bars)`
+
+Gains less losses, over both together: 100 when every bar rose, −100 when every bar fell. Not smoothed, so it moves more than the RSI.
+
+<FnDemo name="cmo" code={'c = cmo(close, 14)\nplot(c, "CMO", pane: "cmo", style: "area", color: c > 0 ? "green" : "red")'} />
+
+### tsi
+
+`tsi(x, long, short)`
+
+The change from bar to bar, smoothed twice, over its size smoothed the same way. Slow to turn and clean to read.
+
+<FnDemo name="tsi" code={'t = tsi(close, 25, 13)\nplot(t, "TSI", pane: "tsi")\nplot(ema(t, 13), "Signal", pane: "tsi", color: "orange")\nhline(0, pane: "tsi")'} />
+
+### trix
+
+`trix(x, bars)`
+
+How much an `ema` of an `ema` of an `ema` changes in a bar, in percent. Short moves leave it almost untouched.
+
+<FnDemo name="trix" code={'t = trix(close, 15)\nplot(t, "TRIX", pane: "trix", style: "histogram", color: t > t[1] ? "green" : "red")'} />
+
+### ao
+
+`ao(fast = 5, slow = 34)`
+
+The awesome oscillator: a fast plain average of `hl2` less a slow one.
+
+<FnDemo name="ao" code={'a = ao()\nplot(a, "AO", pane: "ao", style: "histogram", color: a > a[1] ? "green" : "red")'} />
+
+### uo
+
+`uo(a = 7, b = 14, c = 28)`
+
+Where each bar closed in its range, weighed over three spans at once so that one length does not decide everything. 0 to 100; past 70 and 30 is stretched.
+
+<FnDemo name="uo" code={'plot(uo(), "Ultimate", pane: "uo")\nhline(70, pane: "uo")\nhline(30, pane: "uo")'} />
+
+### fisher
+
+`fisher(bars)`
+
+Turns the place in the range into something with sharp peaks. Traders look for it to turn round from an extreme.
+
+<FnDemo name="fisher" code={'f = fisher(10)\nplot(f, "Fisher", pane: "fisher")\nplot(f[1], "A bar ago", pane: "fisher", color: "muted")'} />
+
+### change
+
+`change(x, bars = 1)`
+
+`x` less what it was `bars` bars ago: the same as `x - x[bars]`.
+
+<FnDemo name="change" code={'d = change(close)\nplot(d, "Change", pane: "change", style: "histogram", color: d > 0 ? "green" : "red")'} />
+
+### roc
+
+`roc(x, bars)`
+
+The same difference, in percent of the older value.
+
+<FnDemo name="roc" code={'plot(roc(close, 24), "24 bars, %", pane: "roc")\nhline(0, pane: "roc")'} />

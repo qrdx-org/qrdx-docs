@@ -1,0 +1,71 @@
+---
+title: Other timeframes and markets
+description: Read the daily trend on an hourly chart, or another coin beside this one, without ever seeing ahead.
+icon: Layers
+---
+
+A script starts with one series of bars: the chart's. Two functions reach further. `higher` works something out on longer bars of the same market, and `market` on the same bars of another one.
+
+<ScriptLab example="two-timeframes" />
+
+## Longer bars
+
+```qrdx
+trend = higher("1d", ema(close, 20))
+plot(trend, "20-day average", style: "step")
+```
+
+Everything inside the brackets is worked out on daily bars: `close` is a day's close, and `ema` counts 20 days. It can be any calculation, or a call of one of your functions.
+
+- **It gives the last longer bar that has closed.** On an hourly chart at 15:00, `higher("1d", close)` is yesterday's close. Today's isn't known yet, and using it would make a test look better than it could ever have been.
+- **So it moves in steps**, once when each longer bar closes. `style: "step"` draws it as it is.
+- **Any whole number of minutes, hours, days or weeks** works, up to four weeks: `"15m"`, `"2h"`, `"1d"`, `"1w"`. It has to be as long as the chart's bars or longer. On a 4h chart, `higher("1h", …)` gives nothing and says so.
+- **Days start at 00:00 UTC and weeks on Monday.**
+
+The interval can be a setting, so one script fits several charts:
+
+```qrdx
+long_bars = input("Longer bars", "4h", options: ["1h", "4h", "1d", "1w"])
+up = higher(long_bars, close > ema(close, 20))
+shade(up, color: "green", opacity: 0.06)
+```
+
+## Other markets
+
+```qrdx
+eth = market("ETH", close)
+plot(close / eth, "This in ETH", pane: "ratio")
+```
+
+A perp is written by its coin, `"ETH"` or `"ETH-USD"`, and a spot pair with a slash, `"QRDX/USDC"`. The bars are as long as the chart's, and matched by the time they opened.
+
+- **Where the other market has no bar at that time, the value is `na`.** Nothing is filled in for it.
+- **On tick charts it gives nothing.** Bars of so many trades don't line up between markets.
+- **Prices are in what each market is priced in.** To compare a coin priced in USDC with one priced in QRDX, compare changes: `roc(close, 24)`.
+
+<FnDemo name="Against ETH" code={'mine = roc(close, 24)\ntheirs = roc(market("ETH", close), 24)\nlead = mine - theirs\nplot(lead, "Ahead of ETH over a day, %", pane: "lead", style: "area", color: lead > 0 ? "green" : "red")'} height={170} />
+
+The two can be put together. This is the other market's daily average:
+
+```qrdx
+btc_up = market("BTC", higher("1d", close > ema(close, 20)))
+```
+
+## Where the bars come from
+
+The script only names what it wants. The page then fetches those candles from QRDX Trade's own [public API](/docs/build/market-data), says what they are under **Also reads** in Results, and runs the script again. The script itself has no way to reach the network.
+
+| In Results | What it means |
+| --- | --- |
+| On its way | The candles have been asked for. Until they arrive the values are `na` |
+| A green dot | They are here. The note says whether they are trades on QRDX or an outside index |
+| A red dot | There is no such market, or it has no candles. What needs them stays empty |
+
+In Trade they are kept up to date while the script is on the chart. Bars as long as the chart's are read again about every 15 seconds, longer ones when the next has closed.
+
+## Limits
+
+- A script reads at most 8 other series, counting each pair of market and interval once.
+- Each is put together from up to 500 candles. A 200-day average from daily bars works; one of 600 doesn't.
+- Drawing and signals belong outside: `higher("1d", plot(close))` stops with an error. Work the value out inside, and use it outside.
+- Your own names hold the chart's values, inside the brackets as well. Settings and lengths are fine there; prices should be written out: `higher("1d", ema(close, 20))`, not an `ema` of a name you gave `close` above.

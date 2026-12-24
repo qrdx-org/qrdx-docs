@@ -4,7 +4,7 @@ description: Every message the language can give, what it means, and how much a 
 icon: TriangleAlert
 ---
 
-When a script can't run, Trade names the line and says why, and marks it in the editor. Nothing else on the page is affected.
+When a script can't run, Trade names the line and says why, and marks it in the editor. If the mistake is in a [library](/docs/scripting/libraries), it names that as well. Nothing else on the page is affected.
 
 ## Try one
 
@@ -16,14 +16,19 @@ plot(fast, "Fast")
 plot(slow, "Slow", color: "muted")
 `} />
 
+A script that runs, but not the way you meant, is on [its own page](/docs/scripting/debugging).
+
 ## Names
 
 | Message | What to do |
 | --- | --- |
 | “x” is not defined. | A name was read before any line set it, or it is misspelt. A close match is suggested |
 | There is no function “x”. | Check the [list of functions](/docs/scripting/functions). A close match is suggested |
-| “close” is the market's: pick another name. | The [bar's names](/docs/scripting/language#the-bar) can be read, not set |
-| There is already a function “x”. | Your `fn` has the name of a built-in one, or is written twice |
+| “close” is the market's: pick another name. | The [bar's names](/docs/scripting/functions/names) can be read, not set |
+| “f” is what this script calls a library: pick another name. | It is the short name after `as` |
+| There is already a function “x”. | Two of your `fn` have the same name |
+| “x” belongs to the script: a function can read it, not change it. | `x += 1` in a function. Give the new value back with `return`, and set the name outside |
+| “x” is not a function here: it holds …. | You gave a value the name of something you call |
 
 ## Arguments
 
@@ -31,20 +36,58 @@ plot(slow, "Slow", color: "muted")
 | --- | --- |
 | ema is missing an argument: ema(x, bars). | Give it what the pattern shows |
 | ema needs a whole number of bars from 1 to 1,000: ema(x, bars). | The length was `0`, a fraction, `na`, or too long |
+| … needs a list / a text in quotes / a function's name, without brackets. | It got another kind of value |
 | f takes 2 arguments. | One of your own functions was called with more or fewer |
+| f has no “lenght”. | One of your own functions was given a value by a name it doesn't have |
 | Named arguments come after the others. | `plot(color: "red", close)` → `plot(close, color: "red")` |
-| An input needs a name and a number, true or false: input("Length", 14). | An input's default can't be text or something worked out as `na` |
+| An input needs a name and a number, a text, true or false. | A default can't be a list, or worked out as `na` |
+| The default of “Kind” has to be one of its options. | Add it to `options:` |
 | The number of bars back must be 0 or a whole number above it. | `close[-1]` would be the future |
+| “…” is not an interval / a market / a session / a date / a price. | The message shows how to write one |
+| “x” is not an average ma knows. | It lists the ones it does |
+
+## Lists and loops
+
+| Message | What to do |
+| --- | --- |
+| [a, b, c] needs a list of 3 on the right. | What is on the right gives one value, not several |
+| This list has 3 items: there is no place 5. | Reading past the end gives `na`; setting there needs `push` |
+| A place in a list is a whole number, from 0. | Use `floor` on a number you worked out |
+| Only an item of a list can be set this way. | `close[1] = …` would change the past |
+| “for … in” goes through a list. | To count, write `for k = 1 to 10` |
+| A loop cannot go on by 0. | `by` needs a step |
+| “break” belongs inside a loop. | So does `continue` |
+
+## Trading
+
+| Message | What to do |
+| --- | --- |
+| buy: “limit” is a price above 0. / “size” is a percent above 0. | Check what was worked out, for example with `print` |
+| buy waits for a limit or a trigger, not both. | Make two signals with two labels |
+| buy: “risk” sizes the trade by its stop, so it needs a “stop”. | Add `stop:`, or use `size:` |
+
+## Other bars, markets and libraries
+
+| Message | What to do |
+| --- | --- |
+| buy belongs outside “higher” and “market”. | Work the value out inside, and draw or signal with it outside |
+| higher has to be called in the script, not handed to another function. | Write it out where you need it |
+| There is no library “x”. | Check the name in your own scripts. A close match is suggested |
+| Both “a” and “b” have a function “x”. | Bring one in with `use "a" as a` |
+| “a” uses itself. | Two libraries need each other. Move what they share to a third |
+| “use” goes at the top of a script, outside any block. | Move it there |
 
 ## Layout
 
 | Message | What to do |
 | --- | --- |
-| Indent the lines that belong to this “if”. | The line under an `if`, `else` or `for` starts further in |
+| Indent the lines that belong to this “if”. | The line under an `if`, `else`, `for`, `while` or `fn` starts further in |
 | This line is indented, but nothing above it opens a block. | Take the spaces off its start |
 | This line's indentation does not match any block above it. | Line it up with the block it belongs to |
 | This “else” has no “if” above it. | The `else` goes at the same indent as its `if` |
-| A function is defined outside any block. | Move the `fn` line to the top of the script |
+| A function is defined outside any block. / cannot be made inside another. | Move the `fn` line to the start of a line of its own |
+| “return” belongs inside a function. | To leave a loop, use `break` |
+| “b” needs a value to fall back on, since one before it has one. | In `fn f(a = 1, b)`, give `b` one too, or put it first |
 | A bracket is opened but never closed. | Count the `(` and `[` |
 | This text has no closing quote. | Texts start and end with the same quote, on one line |
 | Expected …, found …. / Unexpected …. | Something is missing or extra just before the thing it names |
@@ -53,17 +96,19 @@ plot(slow, "Slow", color: "muted")
 
 | Message | What to do |
 | --- | --- |
-| This script does too much work for this many bars. | Shorten loops and lengths. `highest(high, 200)` beats a loop of 200 |
+| This script does too much work for this many bars. | Shorten loops and lengths. `highest(high, 200)` beats a loop of 200. Put drawing that only matters now under `if last_bar` |
 | This script took longer than 4 seconds, so it was stopped. | The same |
-| f calls itself without end. | A function can't call itself; there is no way for it to stop |
+| f calls itself without end. | A function that calls itself needs a way to stop, within 60 calls |
 | This expression is nested too deeply. | Give the inner parts names |
-| A script draws at most 24 lines. | Drop some, or split it in two scripts |
+| A script draws at most 40 lines. | Drop some, or split it in two scripts. The same goes for fills, shades and lists |
 
-## The one warning
+## Warnings
+
+These don't stop a script. They show under Results.
 
 > Line 7: ema runs only when its block does, so it misses bars. Compute it above the block and use the result inside.
 
-The script still runs. But an average inside an `if` only takes in the bars where the `if` was true, which is hardly ever what you meant. Move it up and give it a name:
+An average inside an `if` only takes in the bars where the `if` was true, which is hardly ever what you meant. Move it up and give it a name:
 
 ```qrdx
 // Before: atr only sees the bars with a cross
@@ -77,15 +122,32 @@ if crossover(fast, slow)
   buy("Up", stop: close - 2 * risk)
 ```
 
+| The others | What to do |
+| --- | --- |
+| plot has no “colour:”, so it is left out. | The option is misspelt. A close match is suggested |
+| ema takes 2 values without a name; the rest is left out. | Check the pattern it shows |
+| ema is given “bars” twice; the first is used. | Once in order and once by name |
+| These bars are longer than 1h, so higher("1h", …) has nothing to give on them. | Ask for longer bars than the chart's, or shorten the chart's |
+| Bars of so many trades do not line up between markets. | Use a chart with a time interval |
+
 ## Limits
 
 | What | At most |
 | --- | --- |
 | Length of a script | 20,000 characters |
-| Lines drawn | 24 |
-| Marks | 1,000; later ones aren't drawn |
+| Lines drawn | 40, with 20 fills and 20 shades |
+| Boxes, lines and labels | 300; the oldest make way |
+| Marks | 1,000; the oldest make way |
+| Rows in the table | 24 |
+| Kept in the console | 300; the oldest make way |
 | Bars looked back by a function | 1,000 |
-| Titles, labels and texts | 60 characters; the rest is cut |
+| Items in a list, characters in a text | 10,000 and 1,000 |
+| Titles and labels | 60 characters; the rest is cut |
+| Libraries | 12 |
+| Other intervals and markets | 8 |
+| Waiting orders | 20 at once |
+| Adding to a trade | 10 times |
+| Size of a position | 500% of the balance on perps, 100% on spot |
 | Time for one run | 4 seconds |
 | Work for one run | 12 million steps, where a step is about one value or operator |
 
@@ -93,4 +155,4 @@ A usual script on a few hundred bars takes a few thousandths of a second.
 
 ## What a script can't reach
 
-Nothing outside the bars it is given: not your wallet, your balances or your orders, not the page, not the network, not other scripts. It is not JavaScript and is never run as such; Trade reads it and works it out itself, on a separate thread. That is why opening somebody else's script is safe, and why there is no way to add a feature the language doesn't have.
+Nothing outside the bars it is given: not your wallet, your balances or your orders, not the page, not the network. When it names another market, the page fetches those candles and hands them over; the script itself can't. It is not JavaScript and is never run as such; Trade reads it and works it out itself, on a separate thread. That is why opening somebody else's script is safe.

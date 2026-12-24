@@ -1,0 +1,119 @@
+---
+title: Events
+description: "The bar where something happens: crosses, turns, swings and divergences."
+icon: Zap
+---
+
+Most are true or false. Use them in an `if`, or give them to `mark` and `alert`. Because they look back, work them out [above a block](/docs/scripting/language#if), not inside one.
+
+### crossover
+
+`crossover(a, b)`
+
+True on the bar where `a` ends above `b` having been at or below it a bar ago. `b` can be a plain number.
+
+<FnDemo name="crossover" code={'fast = ema(close, 9)\nslow = ema(close, 21)\nplot(fast, "Fast")\nplot(slow, "Slow", color: "muted")\nmark(crossover(fast, slow), "Over", color: "green")'} />
+
+### crossunder
+
+`crossunder(a, b)`
+
+The other way: `a` ends below `b` having been at or above it.
+
+<FnDemo name="crossunder" code={'r = rsi(close, 14)\nplot(r, "RSI", pane: "rsi")\nhline(70, pane: "rsi")\nmark(crossunder(r, 70), "Back under 70", above: true, color: "red")'} />
+
+### cross
+
+`cross(a, b)`
+
+True on either.
+
+<FnDemo name="cross" code={'base = sma(close, 50)\nplot(base, "Average")\nmark(cross(close, base), "")'} />
+
+### rising
+
+`rising(x, bars)`
+
+True when `x` went up on every one of the last `bars` bars. One equal value breaks it.
+
+<FnDemo name="rising" code={'mark(rising(close, 4), "", color: "green")'} />
+
+### falling
+
+`falling(x, bars)`
+
+True when `x` went down on every one of the last `bars` bars.
+
+<FnDemo name="falling" code={'mark(falling(close, 4), "", color: "red", above: true)'} />
+
+### starts
+
+`starts(cond)`
+
+True on the bar where `cond` becomes true, so a state that lasts gives one mark instead of twenty. The same as `cond and not cond[1]`.
+
+<FnDemo name="starts" code={'quiet = adx(14) < 20\nshade(quiet, color: "orange", opacity: 0.08)\nmark(starts(quiet), "Quiet", above: true, color: "orange")'} />
+
+### ends
+
+`ends(cond)`
+
+True on the first bar where `cond` is no longer true.
+
+<FnDemo name="ends" code={'quiet = adx(14) < 20\nshade(quiet, color: "orange", opacity: 0.08)\nmark(ends(quiet), "Awake", color: "green")'} />
+
+### changed
+
+`changed(x)`
+
+True when `x` is not what it was on the last bar. Good for counters and for levels that move in steps: `changed(trade_count)` is a trade that has just ended.
+
+<FnDemo name="changed" code={'top = highest(high, 20)\nplot(top, "Highest of 20", style: "step")\nmark(changed(top) and top > top[1], "", above: true)'} />
+
+### barssince
+
+`barssince(cond)`
+
+How many bars ago `cond` was last true; 0 on the bar itself, `na` if it never was.
+
+<FnDemo name="barssince" code={'wide = high - low > 2 * atr(14)\nplot(barssince(wide), "Bars since a wide one", pane: "since", style: "histogram")\nmark(wide, "Wide", above: true)'} />
+
+### valuewhen
+
+`valuewhen(cond, x, before = 0)`
+
+What `x` was when `cond` was last true. It holds that value until the next time. `before` goes back further: 1 for the time before that.
+
+<FnDemo name="valuewhen" code={'up = crossover(ema(close, 9), ema(close, 21))\nplot(valuewhen(up, close), "Price at the last cross", color: "orange", style: "step")\nplot(valuewhen(up, close, 1), "At the one before", color: "muted", style: "step")\nmark(up, "")'} />
+
+### every
+
+`every(bars)`
+
+True on one bar of every `bars`, counted from the first on the chart. For grids, and for doing something heavy less often.
+
+<FnDemo name="every" code={'shade(every(24), opacity: 0.12)'} />
+
+### pivothigh
+
+`pivothigh(x, left, right)`
+
+The value of a peak: higher than the `left` bars before it, and not passed by the `right` bars after. It is known only when those have gone by, so it comes `right` bars late, and `back:` puts the mark where the peak was. Otherwise `na`.
+
+<FnDemo name="pivothigh" code={'p = pivothigh(high, 5, 5)\nmark(not na(p), str(p, 0), above: true, color: "red", back: 5)'} />
+
+### pivotlow
+
+`pivotlow(x, left, right)`
+
+A trough, found the same way.
+
+<FnDemo name="pivotlow" code={'p = pivotlow(low, 5, 5)\nmark(not na(p), str(p, 0), color: "green", back: 5)'} />
+
+### divergence
+
+`divergence(x, left = 5, right = 5)`
+
+Compares the last two swings. 1 when the price made a lower low and `x` a higher one; −1 when the price made a higher high and `x` a lower one; else 0. Like a pivot it is known `right` bars later.
+
+<FnDemo name="divergence" code={'r = rsi(close, 14)\nd = divergence(r)\nplot(r, "RSI", pane: "rsi")\nmark(d > 0, "Bullish", color: "green", shape: "up", back: 5)\nmark(d < 0, "Bearish", color: "red", shape: "down", above: true, back: 5)'} />

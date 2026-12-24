@@ -1,74 +1,88 @@
 ---
 title: Examples
-description: The five scripts that come with Trade, and small pieces to borrow for your own.
+description: The 28 scripts that come with Trade, by what they are for, and small pieces to borrow for your own.
 icon: FileCodeCorner
 open: Open the chart
 openUrl: https://trade.qrdx.org/perps/btc/usd
 ---
 
-## The five in Trade
-
-Pick one, change it, or open it on a real chart.
+Pick one, change it, or open it on a real chart. None of them is a recommendation: they are here to be read and taken apart.
 
 <ScriptLab gallery />
 
-- **Moving-average cross** follows trends and loses a little each time there isn't one. Look at how many trades it takes in a flat market.
-- **RSI dip** buys a pause in an uptrend. It stands aside when the price is below its long average.
-- **Range breakout** buys new highs and lets a trailing stop decide when it is over. Few trades, uneven ones.
-- **Volatility squeeze** signals nothing. It marks the quiet moments, and leaves the direction to you.
-- **VWAP with bands** shows how far the price is from the day's average, for charts of an hour or less.
+## What is in each
 
-None of them is a recommendation. They are here to be read and taken apart.
+| Trend | What it does | What it shows of the language |
+| --- | --- | --- |
+| Moving-average cross | Buys and sells where two averages cross. Loses a little each time there is no trend | The smallest whole strategy |
+| Average ribbon | Eight averages, coloured by which way they fan out | A loop that draws lines |
+| Trend with strength | Follows the directional lines, but only while ADX says there is a trend | Taking a list apart |
+| Ichimoku cloud | The five lines and the cloud, where they belong | `back:` and a filled space |
 
-## Bands and channels
+| Reversal | What it does | What it shows of the language |
+| --- | --- | --- |
+| RSI dip | Buys a pause in an uptrend | Standing aside with `and` |
+| Buy the lower band | Waits at the band with an order, leaves at the middle | `limit:` and `expires:` |
+| Divergence | Joins the swings where the price and RSI disagree | Lines between two swings |
 
-Three ways to draw how far is far.
+| Volatility | What it does | What it shows of the language |
+| --- | --- | --- |
+| Volatility squeeze | Marks quiet moments, and leaves the direction to you | An indicator that only marks |
+| Squeeze and release | Trades the first move out of a quiet spell | `[1]` to see what just ended |
+
+| Volume | What it does | What it shows of the language |
+| --- | --- | --- |
+| VWAP with bands | The day's average price, and how far the market strays from it | Something that starts over each day |
+| Volume profile | How much traded at each price, drawn behind the newest candles | Lists and boxes |
+| VWAP from the last swing | What buyers have paid on average since the last low | An average that starts at an event |
+
+| Levels | What it does | What it shows of the language |
+| --- | --- | --- |
+| Range breakout | Buys new highs, and lets a trailing stop decide when it is over | `protect` on every bar |
+| Support and resistance | Boxes where the price has turned more than once | Working through a list |
+| Fair value gaps | Marks the gaps a fast move leaves, and drops each once it is filled | Shapes with an `id:`, and `erase` |
+| Yesterday's levels | The last day's high, low and close, and the week's | `higher` |
+
+| Time | What it does | What it shows of the language |
+| --- | --- | --- |
+| Opening range | Trades out of the first hours of the UTC day, one trade a day | `trigger:` and `session` |
+| Sessions | Shades Asia, London and New York | `shade` and a box a day |
+
+| Other bars and markets | What it does | What it shows of the language |
+| --- | --- | --- |
+| Two timeframes | Takes small pullbacks only when the longer bars point the same way | An interval as a setting |
+| Strength against another market | How this market has done next to Bitcoin | A market as a setting |
+| Pair spread | Buys when this market is unusually cheap against another | `zscore` of a ratio |
+
+| Risk | What it does | What it shows of the language |
+| --- | --- | --- |
+| Same risk every time | Sizes each trade so its stop costs the same | `risk:` |
+| Add to a winner | Starts small and adds a part at each new high | `add:` and `size:` |
+
+| At a glance | What it does | What it shows of the language |
+| --- | --- | --- |
+| Dashboard | Trend, momentum, volume and range in a table | `stat` |
+| Momentum candles | Colours each candle by how stretched the price is | `paint` with `blend` |
+| Which hours and days move | Adds up what every weekday and hour has done | Lists as counters |
+
+| Building blocks | What it does | What it shows of the language |
+| --- | --- | --- |
+| A strategy in parts | Functions with memory, defaults, and lists of functions | How to build bigger |
+| Using a library | A Kalman line and a super smoother, crossed | `use` |
+
+## Pieces to borrow
+
+### Only at certain hours
+
+Hours are in UTC. This allows trades on weekdays from 13:00 to 21:00:
 
 ```qrdx
-// Bollinger: two deviations around an average
-mid = sma(close, 20)
-dev = 2 * stdev(close, 20)
-```
-
-<FnDemo code={'// Keltner: average ranges around an average\nmid = ema(close, 20)\nband = 2 * atr(10)\nplot(mid, "Middle", color: "muted", style: "dash")\nplot(mid + band, "Upper")\nplot(mid - band, "Lower")'} height={170} />
-
-<FnDemo code={'// Donchian: the range of the last 20 bars\ntop = highest(high, 20)\nbottom = lowest(low, 20)\nplot(top, "Top")\nplot(bottom, "Bottom")\nplot((top + bottom) / 2, "Middle", color: "muted", style: "dash")'} height={170} />
-
-## Yesterday's high and low
-
-`var` keeps the running high; a new day starts when the hour goes back to a smaller number. The first, partial day gives nothing, because `max(na, high)` is `na`.
-
-<FnDemo code={'var day_high = na\nvar day_low = na\nvar last_high = na\nvar last_low = na\nif hour < hour[1]\n  last_high = day_high\n  last_low = day_low\n  day_high = high\n  day_low = low\nelse\n  day_high = max(day_high, high)\n  day_low = min(day_low, low)\nplot(last_high, "Yesterday’s high", color: "green", style: "dash")\nplot(last_low, "Yesterday’s low", color: "red", style: "dash")'} height={190} />
-
-## A bar with unusual volume
-
-```qrdx
-usual = sma(volume, 50)[1]
-mark(volume > 3 * usual, "Volume", above: true, color: "orange")
-```
-
-<FnDemo code={'usual = sma(volume, 50)[1]\nplot(volume / usual, "Times the usual", pane: "volume", style: "histogram", color: volume > 2 * usual ? "orange" : "muted")\nmark(volume > 3 * usual, "3×", above: true, color: "orange")'} height={200} />
-
-## A candle pattern
-
-An engulfing bar opens at or beyond the last close and ends beyond the last open.
-
-<FnDemo code={'up = close[1] < open[1] and close > open[1] and open <= close[1]\ndown = close[1] > open[1] and close < open[1] and open >= close[1]\nmark(up, "", color: "green")\nmark(down, "", above: true, color: "red")'} />
-
-## Only at certain hours
-
-Hours and weekdays are in UTC. This allows trades on weekdays from 13:00 to 21:00:
-
-```qrdx
-awake = weekday <= 5 and hour >= 13 and hour < 21
 go = crossover(ema(close, 9), ema(close, 21))
-if go and awake
+if go and session("13:00-21:00", "1-5")
   buy("Up")
 ```
 
-`go` is worked out on its own line, so the averages see the night too.
-
-## Not again so soon
+### Not again so soon
 
 Wait ten bars after a trade before taking the next one:
 
@@ -78,36 +92,39 @@ if crossover(close, sma(close, 20)) and nz(since, 1000) > 10
   buy("Up")
 ```
 
-## Leave after a while
-
-`barssince(position == 0)` counts how long the open trade has been held. Here a trade ends after a day of hourly bars if nothing else ended it:
+### Leave after a while
 
 <ScriptLab title="With a time limit" code={`// Buy strength, and don't wait forever.
 hold = input("Longest hold, bars", 24, min: 1, max: 200)
 risk = atr(14)
 top = highest(high, 48)[1]
 
-plot(top, "48-bar high", color: "muted", style: "dash")
+plot(top, "48-bar high", color: "muted", style: "step")
 
 if close > top
     buy("Breakout", stop: close - 2 * risk)
 
-if barssince(position == 0) >= hold
+if bars_held >= hold
     exit("Time")
 `} />
 
-## A stop that never moves back
+### Out in steps
 
-`protect` puts the stop wherever you say. Keep the best one in a `var`, and start over when there is no trade:
+A third at one range of profit, a third at two, and the rest on a trailing stop. Half of what is left after the first is a third of the whole.
 
 ```qrdx
-var trail = na
-wanted = close - 3 * atr(14)
-trail = position > 0 ? max(nz(trail, wanted), wanted) : na
-protect(stop: trail)
+r = atr(14)
+var first = na
+if crossover(close, sma(close, 20)) and position == 0
+  first = r
+  buy("Up", trail: 2 * r)
+if close > entry_price + first
+  exit("One", size: 33)
+if close > entry_price + 2 * first
+  exit("Two", size: 50)
 ```
 
-## Break even
+### Break even
 
 Once the trade is one average range ahead, move the stop to what it paid:
 
@@ -118,3 +135,32 @@ if position > 0 and close > entry_price + risk
 ```
 
 That is the price it paid with slippage. Fees are on top, so a stop there still loses a little.
+
+### Stop for the day
+
+No new trades once the day has cost 2% of the balance:
+
+```qrdx
+var morning = balance
+if newday()
+  morning = balance
+enough = percent(balance, morning) < -2
+if crossover(close, sma(close, 20)) and not enough
+  buy("Up")
+if enough
+  exit("Enough for today")
+```
+
+### Count votes
+
+Several weak signs, and a trade only when most of them agree:
+
+<FnDemo name="Votes" code={'votes = [\n  close > ema(close, 50),\n  rsi(close, 14) > 50,\n  supertrend(3, 10) < close,\n  obv() > sma(obv(), 20),\n]\nyes = total(votes)\nplot(yes, "Signs for up, of four", pane: "votes", style: "histogram", color: blend(yes, 0, 4, "red", "green"))'} height={150} />
+
+### A bar with unusual volume
+
+<FnDemo name="Unusual volume" code={'times = rvol(50)\nplot(times, "Times the usual", pane: "volume", style: "histogram", color: times > 2 ? "orange" : "muted")\nmark(times > 3, "3×", above: true, color: "orange")'} height={200} />
+
+### Several candle patterns at once
+
+<FnDemo name="Patterns" code={'side = engulfing()\nmark(side > 0, "", color: "green", shape: "up")\nmark(side < 0, "", above: true, color: "red", shape: "down")\nmark(hammer() and close < ema(close, 20), "H", color: "blue")'} />

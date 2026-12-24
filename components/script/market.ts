@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import type { Bar } from '@/lib/chart/indicators';
+import { feedKey, type Feed, type Need } from '@/lib/script/core';
+import { about, group, pathOf, servedFor } from '@/lib/script/feeds';
 import { useNetwork } from '@/components/interactive/network';
 
 /**
@@ -41,6 +43,8 @@ export interface Series {
   /** Prices of an outside exchange, not trades on QRDX. */
   reference: boolean;
   forming: boolean;
+  /** When it was read, in seconds. */
+  asOf: number;
   /** Set on the copy that comes with the site: when it was saved, in seconds. */
   saved?: number;
 }
@@ -48,28 +52,33 @@ export interface Series {
 interface Answer {
   kind?: string;
   label?: string;
+  asOf?: number;
   candles?: { t: number; at?: number; o: string; h: string; l: string; c: string; v: string }[];
 }
 const WANT = 300;
+/** What the API says no to will not change by asking again. */
+class Refused extends Error {}
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** The outside exchange sometimes answers with nothing, or with a few bars: ask again, and keep the fullest answer. */
-async function load(base: string, m: Market, interval: string): Promise<Series> {
+async function load(base: string, m: { path: string; name: string }, interval: string, limit = WANT): Promise<Series> {
   let best: Series | null = null;
   let problem = 'no candles yet';
   for (let k = 0; k < 6; k++) {
     if (k) await wait(500 * k);
     try {
-      const res = await fetch(`${base}${m.path}?interval=${interval}&limit=${WANT}`, { signal: AbortSignal.timeout(15_000) });
+      const res = await fetch(`${base}${m.path}?interval=${interval}&limit=${limit}`, { signal: AbortSignal.timeout(15_000) });
+      if (res.status >= 400 && res.status < 500 && res.status !== 429) throw new Refused(`HTTP ${res.status}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const d = (await res.json()) as Answer;
       const bars = (d.candles ?? []).map((c) => ({ t: c.t, o: Number(c.o), h: Number(c.h), l: Number(c.l), c: Number(c.c), v: Number(c.v), ...(c.at ? { at: c.at } : {}) }));
       const last = bars[bars.length - 1];
-      const s: Series = { bars, label: d.label ?? '', reference: d.kind === 'index', forming: !!last && !!SECONDS[interval] && (last.t + SECONDS[interval]) * 1000 > Date.now() };
+      const s: Series = { bars, label: d.label ?? '', reference: d.kind === 'index', asOf: d.asOf ?? Math.floor(Date.now() / 1000), forming: !!last && !!SECONDS[interval] && (last.t + SECONDS[interval]) * 1000 > Date.now() };
       if (bars.length > (best?.bars.length ?? 0)) best = s;
       // The chain's own trades are what they are, however few.
       if (bars.length && (!s.reference || bars.length > 150)) break;
     } catch (e) {
+      if (e instanceof Refused) throw new Refused(`There is no ${m.name} market here.`);
       problem = (e as Error).name === 'TimeoutError' ? 'it took too long to answer' : (e as Error).message;
     }
   }
@@ -79,14 +88,14 @@ async function load(base: string, m: Market, interval: string): Promise<Series> 
 
 const copies = new Map<string, Promise<Series | null>>();
 /** The candles that came with the site, if it has this market and interval. */
-function copy(m: Market, interval: string): Promise<Series | null> {
+function copy(m: { id: string; path: string }, interval: string): Promise<Series | null> {
   const key = `${m.id}-${interval}`;
   const hit = copies.get(key);
   if (hit) return hit;
   const got = m.path.startsWith('/perps')
     ? fetch(`/candles/${key}.json`)
         .then((r) => (r.ok ? (r.json() as Promise<{ label: string; saved: number; bars: number[][] }>) : null))
-        .then((d) => d && { label: d.label, saved: d.saved, reference: true, forming: false, bars: d.bars.map(([t, o, h, l, c, v]) => ({ t, o, h, l, c, v })) })
+        .then((d) => d && { label: d.label, saved: d.saved, asOf: d.saved, reference: true, forming: false, bars: d.bars.map(([t, o, h, l, c, v]) => ({ t, o, h, l, c, v })) })
         .catch(() => null)
     : Promise.resolve(null);
   copies.set(key, got);
@@ -138,6 +147,71 @@ export function useSeries(id: MarketId, interval: string, off = false): { data: 
   }, [base, id, interval, key, again, off]);
   const mine = state.key === key;
   return { data: mine ? state.data : null, error: mine ? state.error : null, retry: () => (setState({ key: '', data: null, error: null }), setAgain((n) => n + 1)) };
+}
+
+/** Candles a script reads besides the chart's. */
+export interface FeedSource {
+  key: string;
+  /** "ETH-USD 4h" */
+  name: string;
+  state: 'loading' | 'ready' | 'none';
+  /** Where they come from, or why there are none. */
+  note: string;
+}
+const LONG = 500;
+const SAVED: [string, number][] = [['1d', 86_400], ['1h', 3_600], ['15m', 900]];
+const fed = new Map<string, { at: number; got: Promise<Series> }>();
+function feedOf(base: string, m: { path: string; name: string }, interval: string): Promise<Series> {
+  const key = `${base}${m.path}|${interval}`;
+  const hit = fed.get(key);
+  if (hit && Date.now() - hit.at < 120_000) return hit.got;
+  const got = load(base, m, interval, LONG);
+  fed.set(key, { at: Date.now(), got });
+  got.catch(() => fed.delete(key));
+  return got;
+}
+const NONE: { key: string; feeds: Record<string, Feed>; sources: FeedSource[] } = { key: '', feeds: {}, sources: [] };
+
+/**
+ * The candles a script named with `higher` and `market`: from the same API as the chart's, or while the
+ * chart shows the copy that came with the site, from that copy, so that both are of the same days. What
+ * neither has stays missing, and says so.
+ */
+export function useFeeds(needs: Need[] | undefined, id: MarketId, chart: Series | null): { feeds: Record<string, Feed>; sources: FeedSource[] } {
+  const { network } = useNetwork();
+  const base = network.trade;
+  const [state, setState] = useState(NONE);
+  const saved = !!chart?.saved;
+  const key = chart && needs?.length ? `${base}|${id}|${saved}|${needs.map(feedKey).join()}` : '';
+  useEffect(() => {
+    if (!key) return setState(NONE);
+    let gone = false;
+    const m = marketOf(id);
+    const all = needs!.map((need) => ({ need, key: feedKey(need), name: about(need, m.name), served: servedFor(need.seconds) }));
+    setState({ key, feeds: {}, sources: all.map((n) => ({ key: n.key, name: n.name, state: 'loading', note: '' })) });
+    void Promise.all(
+      all.map(async (n): Promise<[FeedSource, Feed | null]> => {
+        const { need, name } = n;
+        const none = (note: string): [FeedSource, null] => [{ key: n.key, name, state: 'none', note }, null];
+        const path = need.market ? `${pathOf(need.market)}/candles` : m.path;
+        const from = saved ? SAVED.find(([, s]) => need.seconds % s === 0) : n.served;
+        if (!from) return none(`There are no saved candles for ${name}.`);
+        try {
+          const s = saved ? await copy({ id: need.market ? need.market.replace(/-usd$/, '') : m.id, path }, from[0]) : await feedOf(base, { path, name: need.market ? need.market.toUpperCase() : m.name }, from[0]);
+          if (!s) return none(`There are no saved candles for ${name}.`);
+          return [{ key: n.key, name, state: 'ready', note: s.saved ? `${s.label}, saved ${savedOn(s.saved)}` : s.label }, { bars: from[1] === need.seconds ? s.bars : group(s.bars, need.seconds, from[1]), asOf: s.asOf }];
+        } catch (e) {
+          return none((e as Error).message);
+        }
+      })
+    ).then((got) => {
+      if (!gone) setState({ key, feeds: Object.fromEntries(got.flatMap(([s, f]) => (f ? [[s.key, f]] : []))), sources: got.map(([s]) => s) });
+    });
+    return () => {
+      gone = true;
+    };
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  return state;
 }
 
 export const fmt = (n: number) => {

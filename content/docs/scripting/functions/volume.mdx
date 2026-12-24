@@ -1,0 +1,63 @@
+---
+title: Volume
+description: How much traded, on which side, and at what price.
+icon: ChartColumn
+---
+
+A bar says how much was traded, not who started it. These judge by where the price went meanwhile. On a market where nothing has traded lately they stand still or give `na`.
+
+### obv
+
+`obv()`
+
+Adds a bar's volume when it closes up and takes it away when it closes down. The level means nothing by itself; the direction against the price does.
+
+<FnDemo name="obv" code={'plot(obv(), "OBV", pane: "obv", style: "area")'} />
+
+### adl
+
+`adl()`
+
+Adds each bar's volume in the measure it closed near its high, and takes it away near its low.
+
+<FnDemo name="adl" code={'a = adl()\nplot(a, "Accumulation", pane: "adl")\nplot(ema(a, 20), "Average", pane: "adl", color: "muted")'} />
+
+### cmf
+
+`cmf(bars)`
+
+The same measure over the last `bars` bars as a share of all that traded, from −1 to 1. Above zero, bars close near their highs on volume.
+
+<FnDemo name="cmf" code={'c = cmf(20)\nplot(c, "Money flow", pane: "cmf", style: "area", color: c > 0 ? "green" : "red")\nhline(0, pane: "cmf")'} />
+
+### mfi
+
+`mfi(bars)`
+
+0 to 100: like an RSI in which a busy bar counts for more than a quiet one.
+
+<FnDemo name="mfi" code={'plot(mfi(14), "MFI", pane: "mfi")\nhline(20, pane: "mfi")\nhline(80, pane: "mfi")'} />
+
+### force
+
+`force(bars)`
+
+The change of the close times the volume, smoothed with an `ema`. Large when the price moves far on a lot of trading.
+
+<FnDemo name="force" code={'f = force(13)\nplot(f, "Force", pane: "force", style: "histogram", color: f > 0 ? "green" : "red")'} />
+
+### rvol
+
+`rvol(bars)`
+
+This bar's volume over the average of the `bars` bars before it. 1 is usual, 2 is twice that.
+
+<FnDemo name="rvol" code={'v = rvol(20)\nplot(v, "Times the usual", pane: "volume", style: "histogram", color: v > 2 ? "orange" : "muted")\nmark(v > 3, "3×", above: true, color: "orange")'} />
+
+### valuearea
+
+`valuearea(bars, rows = 24)`
+
+Splits the range of the last `bars` bars into `rows` prices, spreads each bar's volume over the prices it crossed, and gives the busiest price and the two between which 70% was traded. A bar does not say where in it the volume was, so this is an estimate. Up to 200 rows.
+
+<FnDemo name="valuearea" code={'[busiest, top, bottom] = valuearea(72)\nplot(busiest, "Busiest price", color: "orange", style: "step")\nplot(top, "70%, top", color: "muted", style: "step")\nplot(bottom, "70%, bottom", color: "muted", style: "step")'} height={190} />

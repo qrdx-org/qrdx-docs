@@ -1,0 +1,71 @@
+---
+title: Candle patterns
+description: One, two or three bars with a name.
+icon: ChartCandlestick
+---
+
+Each looks at the shape of the last bars and nothing else. A pattern says what just happened; whether it matters depends on where it happens, so combine it with a level or a trend.
+
+### doji
+
+`doji(part = 0.1)`
+
+The body is no more than `part` of the bar's height.
+
+<FnDemo name="doji" code={'mark(doji(), "", above: true)'} />
+
+### hammer
+
+`hammer()`
+
+The tail below is at least twice the body, and there is little above it. The body may be either colour.
+
+<FnDemo name="hammer" code={'mark(hammer(), "Hammer", color: "green")'} />
+
+### star
+
+`star()`
+
+A hammer upside down: a long tail above, a small body, little below.
+
+<FnDemo name="star" code={'mark(star(), "Star", above: true, color: "red")'} />
+
+### engulfing
+
+`engulfing()`
+
+The body opens at or beyond the last close and ends beyond the last open, the other way.
+
+<FnDemo name="engulfing" code={'e = engulfing()\nmark(e > 0, "", color: "green", shape: "up")\nmark(e < 0, "", above: true, color: "red", shape: "down")'} />
+
+### harami
+
+`harami()`
+
+The opposite: a smaller body that fits inside the last one, the other way.
+
+<FnDemo name="harami" code={'h = harami()\nmark(h > 0, "", color: "green")\nmark(h < 0, "", above: true, color: "red")'} />
+
+### inside
+
+`inside()`
+
+The high is lower and the low is higher than the last bar's. The market is waiting.
+
+<FnDemo name="inside" code={'paint(inside(), color: "orange")'} />
+
+### outside
+
+`outside()`
+
+The high is higher and the low is lower than the last bar's.
+
+<FnDemo name="outside" code={'paint(outside(), color: "blue")'} />
+
+### soldiers
+
+`soldiers()`
+
+Three bars in a row with strong bodies, each opening inside the last one's body and closing beyond it. Rare on hourly bars.
+
+<FnDemo name="soldiers" code={'s = soldiers()\nmark(s > 0, "Three up", color: "green")\nmark(s < 0, "Three down", above: true, color: "red")'} interval="15m" show={200} />

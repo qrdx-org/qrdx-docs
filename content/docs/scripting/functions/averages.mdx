@@ -1,0 +1,131 @@
+---
+title: Averages
+description: "Lines that follow the price: plain, quick, smooth, and weighted by volume."
+icon: ChartSpline
+---
+
+Every one of them smooths a series; they differ in how much weight the newest bars get. Quicker ones turn sooner and are fooled more often. Lengths are whole numbers of bars from 1 to 1,000, and until there are that many bars the value is [`na`](/docs/scripting/language#na-no-value-yet).
+
+Compare them on the same bars:
+
+<FnDemo name="Averages compared" code={'plot(sma(close, 30), "Simple", color: "muted")\nplot(ema(close, 30), "Exponential")\nplot(hma(close, 30), "Hull", color: "blue")\nplot(kama(close, 30), "Kaufman", color: "orange")'} height={190} />
+
+### sma
+
+`sma(x, bars)`
+
+The last `bars` values of `x`, added up and divided. Every bar weighs the same, so it also moves when an old one drops out.
+
+<FnDemo name="sma" code={'plot(sma(close, 20), "SMA 20")\nplot(sma(close, 50), "SMA 50", color: "muted")'} />
+
+### ema
+
+`ema(x, bars)`
+
+The newest value weighs `2 / (bars + 1)` and older ones fade out, so it turns sooner than an `sma` of the same length. It starts from the plain average of the first `bars` values.
+
+<FnDemo name="ema" code={'plot(ema(close, 20), "EMA 20")\nplot(sma(close, 20), "SMA 20", color: "muted", style: "dash")'} />
+
+### rma
+
+`rma(x, bars)`
+
+An exponential average where the newest value weighs `1 / bars`, so it is slower than `ema`. It is the one inside `rsi`, `atr` and `adx`.
+
+<FnDemo name="rma" code={'plot(rma(close, 20), "RMA 20")\nplot(ema(close, 20), "EMA 20", color: "muted", style: "dash")'} />
+
+### wma
+
+`wma(x, bars)`
+
+The newest value counts `bars` times, the one before once less, down to once for the oldest.
+
+<FnDemo name="wma" code={'plot(wma(close, 20), "WMA 20")\nplot(sma(close, 20), "SMA 20", color: "muted", style: "dash")'} />
+
+### vwma
+
+`vwma(x, bars)`
+
+Each value weighs as much as its bar traded, so a busy bar pulls the line and a quiet one hardly does. The gap to a plain average shows where the volume was.
+
+<FnDemo name="vwma" code={'plot(vwma(close, 20), "VWMA 20")\nplot(sma(close, 20), "SMA 20", color: "muted", style: "dash")'} />
+
+### hma
+
+`hma(x, bars)`
+
+Two weighted averages combined to cancel most of the lag, then smoothed once more. It stays close to the price and can overshoot at sharp turns.
+
+<FnDemo name="hma" code={'h = hma(close, 30)\nplot(h, "Hull 30", color: h > h[1] ? "green" : "red", width: 2)'} />
+
+### dema
+
+`dema(x, bars)`
+
+Twice an `ema`, less the `ema` of that `ema`. Quicker than one `ema`, and it needs about twice the bars before it has a value.
+
+<FnDemo name="dema" code={'plot(dema(close, 20), "DEMA 20")\nplot(ema(close, 20), "EMA 20", color: "muted", style: "dash")'} />
+
+### tema
+
+`tema(x, bars)`
+
+The same idea with three. The quickest of the family, and the one that overshoots most.
+
+<FnDemo name="tema" code={'plot(tema(close, 20), "TEMA 20")\nplot(ema(close, 20), "EMA 20", color: "muted", style: "dash")'} />
+
+### zlema
+
+`zlema(x, bars)`
+
+An `ema` of the price plus what it has gained over half the length: it looks ahead by as much as the average lags.
+
+<FnDemo name="zlema" code={'plot(zlema(close, 20), "Zero lag 20")\nplot(ema(close, 20), "EMA 20", color: "muted", style: "dash")'} />
+
+### linreg
+
+`linreg(x, bars, back = 0)`
+
+Fits a straight line to the last `bars` values and gives its end. `back` reads the same line that many bars before its end, which is how to draw it whole.
+
+<FnDemo name="linreg" code={'n = 40\nstart = linreg(close, n, n - 1)\nend = linreg(close, n)\nplot(end, "Its end, bar by bar", color: "muted")\nif last_bar\n  line(bar_index - n + 1, start, bar_index, end, "Fitted", color: "orange", width: 2)'} />
+
+### alma
+
+`alma(x, bars, offset = 0.85, sigma = 6)`
+
+A window with a bell of weights. `offset` places the middle of the bell, from 0 for the oldest bar to 1 for the newest; a larger `sigma` makes the bell narrower.
+
+<FnDemo name="alma" code={'plot(alma(close, 20), "ALMA 20")\nplot(alma(close, 20, 0.5), "Centred bell", color: "muted", style: "dash")'} />
+
+### kama
+
+`kama(x, bars, fast = 2, slow = 30)`
+
+Measures how straight the price has moved over `bars` bars and sets its own speed: near `fast` when it goes one way, near `slow` when it goes back and forth.
+
+<FnDemo name="kama" code={'k = kama(close, 10)\nplot(k, "KAMA 10", color: abs(k - k[1]) < 0.05 * atr(14) ? "muted" : "fg", width: 2)'} />
+
+### ma
+
+`ma(x, bars, "kind")`
+
+One of the averages, chosen by its name: `"sma"`, `"ema"`, `"rma"`, `"wma"`, `"hma"`, `"dema"`, `"tema"`, `"zlema"`, `"vwma"` or `"linreg"`. Give it an [`input`](/docs/scripting/functions/drawing#input) and whoever uses the script can choose.
+
+<FnDemo name="ma" code={'kind = input("Average", "hma", options: ["sma", "ema", "wma", "hma"])\nplot(ma(close, 20, kind), "Average")'} />
+
+### vwap
+
+`vwap()`
+
+What has been paid on average since 00:00 UTC, weighted by volume, using `hlc3` for each bar. It starts again every day, and is `na` while nothing has traded. On daily bars it says little, as every bar is a new day.
+
+<FnDemo name="vwap" code={'plot(vwap(), "VWAP", color: "orange", width: 2)'} />
+
+### vwapsince
+
+`vwapsince(cond)`
+
+The same average, starting again wherever you say. Until `cond` has been true once it is `na`.
+
+<FnDemo name="vwapsince" code={'// Since the highest bar of the last two days\ntop = high >= highest(high, 48)\nplot(vwapsince(top), "VWAP since the high", color: "orange", width: 2)\nmark(top, "", above: true)'} />

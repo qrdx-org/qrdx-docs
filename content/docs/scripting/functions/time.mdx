@@ -1,0 +1,55 @@
+---
+title: Time
+description: Days, sessions and dates. Everything is in UTC.
+icon: Clock
+---
+
+The bar's own [`hour`, `weekday` and the rest](/docs/scripting/functions/names#where-and-when) are names, not functions. These are for what a single number can't say. A bar belongs to the time it opened.
+
+### newday
+
+`newday()`
+
+True on the first bar of a day. The chart's own first bar isn't one, since nothing says what came before it.
+
+<FnDemo name="newday" code={'var open_today = na\nif newday()\n  open_today = open\nplot(open_today, "Today\'s open", color: "orange", style: "step")\nshade(newday(), opacity: 0.12)'} />
+
+### newweek
+
+`newweek()`
+
+True on the first bar since Monday 00:00.
+
+<FnDemo name="newweek" code={'shade(newweek(), color: "blue", opacity: 0.2)'} show={240} />
+
+### newmonth
+
+`newmonth()`
+
+True on the first bar of a month.
+
+<FnDemo name="newmonth" code={'shade(newmonth(), color: "blue", opacity: 0.2)'} interval="1d" show={200} />
+
+### session
+
+`session("13:00-21:00", "1-5")`
+
+True when the bar opened from the first time up to, but not at, the second. The weekdays are optional: `"1-5"` is Monday to Friday, `"1,3,5"` three single days. A session may run past midnight, as in `"22:00-06:00"`.
+
+<FnDemo name="session" code={'shade(session("13:00-21:00", "1-5"), color: "blue", opacity: 0.1)'} />
+
+### date
+
+`date("2026-12-24 08:00")`
+
+A day, or a day and a time, in the seconds `time` counts in.
+
+<FnDemo name="date" code={'since = date("2026-12-01")\nplot(time >= since ? vwapsince(time >= since and time[1] < since) : na, "VWAP since 1 December", color: "orange", width: 2)'} interval="1d" />
+
+### clock
+
+`clock(time, show = "time")`
+
+A moment as text: `"time"` gives 14:30, `"date"` gives 24 Dec 2026, `"both"` gives both.
+
+<FnDemo name="clock" code={'stat("This bar opened", clock(time, "both"))\nstat("Midnight was", clock(time - time % 86400, "both"))'} />

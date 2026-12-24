@@ -1,0 +1,137 @@
+---
+title: Libraries
+description: Use functions somebody has already written, five sets of them built in, and turn your own scripts into libraries.
+icon: Library
+---
+
+A library is a script whose functions another script can use. `use` brings one in.
+
+<ScriptLab example="smooth" />
+
+```qrdx
+use "filters"
+plot(kalman(close), "Kalman")
+```
+
+With `as`, its functions stay behind a short name of your choice, so they can't be mixed up with yours:
+
+```qrdx
+use "filters" as f
+plot(f.supersmoother(close, 12), "Smooth")
+```
+
+`use` goes at the top of a script, outside any block. The editor suggests the libraries there are, and what is in each.
+
+## Your own
+
+Any of your scripts can be one. Write the functions, give the script a name, and use it by that name in another:
+
+```qrdx library
+// Saved as “My tools”
+fn middle(bars) = (highest(high, bars) + lowest(low, bars)) / 2
+
+fn far(x, bars = 50)
+  // How many average ranges x is from its average
+  return (x - ema(x, bars)) / atr(bars)
+```
+
+<ScriptLab title="Using my tools" library={`fn middle(bars) = (highest(high, bars) + lowest(low, bars)) / 2
+
+fn far(x, bars = 50)
+    // How many average ranges x is from its average
+    return (x - ema(x, bars)) / atr(bars)
+`} code={`use "my tools" as t
+
+base = t.middle(input("Length", 26, min: 5, max: 100))
+stretch = t.far(close)
+
+plot(base, "Middle of the range", color: "orange")
+plot(stretch, "Ranges from the average", pane: "far", style: "area", color: blend(stretch, -3, 3, "red", "green"))
+hline(0, pane: "far")
+`} />
+
+- **Only its functions and names are used.** A name it sets at the top can be read as `t.name`. Whatever it plots, marks or signals is left out, so a script can be useful on the chart and as a library at once.
+- **Capitals don't matter:** `use "my tools"` finds “My tools”.
+- **Yours come first.** If you call a script `filters`, `use "filters"` means yours.
+- **Libraries can use libraries**, up to 12 in all. One can't use itself, not even by way of another.
+- **Each place keeps its own memory**, as with any function. Two scripts, or two lines, that call the same library function don't disturb each other.
+- **A shared link carries them.** When you [share a script](/docs/scripting/in-trade#share-a-script), your libraries it uses go along in the link. Whoever opens it can run it straight away, and yours don't mix with theirs.
+
+When two libraries have a function of the same name, the script stops and tells you. Bring one of them in with `as`.
+
+## filters
+
+Smoother lines with less lag, from signal processing.
+
+| Function | What it gives |
+| --- | --- |
+| `supersmoother(x, bars = 10)` | An average that takes out ripples shorter than `bars` and hardly lags on longer ones |
+| `highpass(x, bars = 48)` | What is left when moves longer than `bars` are taken out |
+| `bandpass(x, short = 10, long = 48)` | Only the moves between the two lengths |
+| `kalman(x, trust = 0.02)` | A line that corrects itself by part of each surprise. A smaller `trust` follows less |
+| `laguerre_rsi(x, gamma = 0.7)` | A quick RSI, 0 to 100, that stays at the ends in a trend |
+
+<FnDemo name="Cycle" code={'use "filters"\nplot(supersmoother(close, 12), "Super smoother", width: 2)\nc = bandpass(close, 10, 48)\nplot(c, "The swing alone", pane: "cycle", style: "area", color: c > 0 ? "green" : "red")'} height={170} />
+
+## structure
+
+Where the price turned, and what that says.
+
+| Function | What it gives |
+| --- | --- |
+| `swings(left = 5, right = 5)` | `[high, low]`: the last confirmed swings |
+| `swing_trend(left = 5, right = 5)` | 1 after a close above the last swing high, −1 after one below the last swing low |
+| `fair_gap(least = 0)` | `[side, top, bottom]` of a gap three bars leave; side is 1, −1 or 0 |
+| `levels(left = 10, right = 10, keep = 6)` | A list of the last swing prices, newest last |
+
+<FnDemo name="Structure" code={'use "structure"\n[top, bottom] = swings()\nside = swing_trend()\nplot(top, "Swing high", color: "red", style: "step")\nplot(bottom, "Swing low", color: "green", style: "step")\nshade(side != 0, color: side > 0 ? "green" : "red", opacity: 0.07)'} height={170} />
+
+## oscillators
+
+Well-known ones that aren't built in.
+
+| Function | What it gives |
+| --- | --- |
+| `wavetrend(channel = 10, average = 21)` | `[fast, slow]`: past 60 or −60 is stretched |
+| `squeeze_momentum(bars = 20, bands = 2, channel = 1.5)` | `[squeezed, push]`: whether the bands are inside the channel, and the direction building up |
+| `connors_rsi(short = 3, run = 2, look = 100)` | A short RSI, the RSI of the run of up or down bars, and how rare this move is, averaged |
+| `impulse(bars = 13)` | 1 when trend and momentum both rise, −1 when both fall, else 0 |
+
+<FnDemo name="WaveTrend" code={'use "oscillators"\n[quick, slow] = wavetrend()\nplot(quick, "Fast", pane: "wave")\nplot(slow, "Slow", pane: "wave", color: "orange")\nfill(quick, slow, pane: "wave", color: quick > slow ? "green" : "red")\npaint(impulse() > 0, color: "green")\npaint(impulse() < 0, color: "red")\npaint(impulse() == 0, color: "muted")'} height={150} />
+
+## risk
+
+For a strategy: how far, how much, and when to sit out.
+
+| Function | What it gives |
+| --- | --- |
+| `chandelier(bars = 22, mult = 3)` | `[stop for a long, stop for a short]`, hung from the high and the low |
+| `steady_size(percent_a_day = 2, bars = 50, most = 100)` | A `size:` that aims for the same swing a day whatever the market does |
+| `r_multiple(stop)` | How far the open trade is, in multiples of what it risked |
+| `losing_run()` | Losing trades in a row, up to now |
+| `rested(bars = 10)` | False for `bars` bars after a trade ends |
+
+```qrdx
+use "risk"
+[long_stop, short_stop] = chandelier()
+size_now = steady_size(1.5)
+if crossover(close, sma(close, 20)) and rested(5) and losing_run() < 4
+  buy("Up", size: size_now, stop: long_stop)
+protect(stop: long_stop)
+```
+
+## returns
+
+A price as an investment. Yearly figures count 365 days, as these markets have no weekend.
+
+| Function | What it gives |
+| --- | --- |
+| `log_return(x, bars = 1)` | The logarithm of how much it grew. These add up over time; percents don't |
+| `volatility(x, bars = 30)` | How much it swings, percent a year |
+| `drawdown(x)` | How far it is under its highest so far, percent; never above 0 |
+| `sharpe(x, bars = 100)` | Yearly return over yearly swing, for the last bars |
+| `persistence(x, bars = 50)` | Whether moves carry on (above 0) or are taken back (below 0) |
+
+<FnDemo name="Drawdown" code={'use "returns" as r\nd = r.drawdown(close)\nplot(d, "Under its high, %", pane: "drawdown", style: "area", color: "red")\nstat("Volatility a year", str(r.volatility(close), 0) + "%")'} height={130} />
+
+The text of every built-in library can be read in the [source of QRDX Trade](https://github.com/qrdx-org/qrdx-trade/blob/main/lib/script/library.ts). They are written in QRDX Script, so they are good examples of it too.

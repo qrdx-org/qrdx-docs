@@ -1,0 +1,81 @@
+---
+title: What each bar gives
+description: "The names that hold the bar being worked on: its prices, its time, and how the tested trade stands."
+icon: Tag
+---
+
+These are values, not functions, so they have no brackets. You can read them, and look back through them with `close[1]`, but not set them. On every bar they hold that bar's own.
+
+## The bar
+
+| Name | What it holds |
+| --- | --- |
+| `open` | Its first price |
+| `high` | Its highest |
+| `low` | Its lowest |
+| `close` | Its last. On the newest bar of a live chart, the price now |
+| `volume` | What it traded, in the coin |
+| `hl2` | `(high + low) / 2` |
+| `hlc3` | `(high + low + close) / 3` |
+| `ohlc4` | The four averaged |
+
+<FnDemo name="Prices" code={'plot(hl2, "Middle of the bar")\nplot(ohlc4, "All four", color: "orange")'} />
+
+## Where and when
+
+| Name | What it holds |
+| --- | --- |
+| `bar_index` | The bar's number, from 0 for the oldest on the chart |
+| `last_bar` | True on the newest bar, for work that is only needed once |
+| `interval` | How many seconds a bar lasts: 3600 on an hourly chart, 0 on tick charts |
+| `time` | When it opened, in seconds since 1970 |
+| `minute` | The minute it opened, 0 to 59 |
+| `hour` | The hour, 0 to 23 |
+| `weekday` | 1 for Monday to 7 for Sunday |
+| `day` | The day of the month |
+| `month` | 1 to 12 |
+| `year` | Such as 2026 |
+
+All of them are in UTC. [`session`, `newday` and `date`](/docs/scripting/functions/time) say the usual things about time in one word.
+
+<FnDemo name="Weekend" code={'shade(weekday >= 6, color: "blue", opacity: 0.1)\nif last_bar\n  label(bar_index - 20, high, clock(time[20], "both"))'} />
+
+## The tested trade
+
+These describe the test, not your account: a script can't see what you hold.
+
+| Name | What it holds |
+| --- | --- |
+| `position` | 1 while it is long, −1 short, 0 when it holds nothing |
+| `position_size` | How large the open trade is, in percent of the balance |
+| `entry_price` | What it paid, slippage included; the average after adding. `na` without a trade |
+| `open_profit` | How far the trade is up or down, in percent of what it paid, before fees. `na` without one |
+| `bars_held` | Bars since it opened. `na` without one |
+
+<FnDemo name="Open profit" code={'if crossover(close, sma(close, 20))\n  buy("Up")\nif bars_held >= 24\n  exit("A day")\nplot(open_profit, "Open profit, %", pane: "profit", style: "area", color: open_profit > 0 ? "green" : "red")'} height={170} />
+
+## The test so far
+
+| Name | What it holds |
+| --- | --- |
+| `balance` | What the tested balance is worth on this bar. It starts at 100 |
+| `trade_count` | How many trades have finished |
+| `win_count` | How many of them made money after fees |
+| `last_result` | What the last one made, in percent. `na` before the first |
+| `can_short` | True where a `sell` can open a short: on perps, not on spot |
+
+A rule can use its own record, for example to stand aside after three losses in a row:
+
+```qrdx
+var losses = 0
+if changed(trade_count)
+  losses = last_result > 0 ? 0 : losses + 1
+if crossover(close, sma(close, 20)) and losses < 3
+  buy("Up")
+```
+
+## A number
+
+| Name | What it holds |
+| --- | --- |
+| `pi` | 3.14159… |

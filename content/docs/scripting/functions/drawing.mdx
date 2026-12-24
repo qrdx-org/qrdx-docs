@@ -1,0 +1,127 @@
+---
+title: Drawing
+description: Settings, lines, fills, shapes, tables, marks and alerts.
+icon: PencilRuler
+---
+
+How these look together, with colours, panes and what can change from bar to bar, is in [Drawing on the chart](/docs/scripting/drawing).
+
+### input
+
+`input("Name", default, min:, max:, step:, options:, group:, about:)`
+
+A setting the reader can change without touching the text. The default says what kind it is: a number, a switch for `true` or `false`, or a text. `options:` turns a text into a choice; `group:` puts settings under a heading; `about:` adds a line of explanation. More in [Settings](/docs/scripting/drawing#settings).
+
+<FnDemo name="input" code={'n = input("Length", 20, min: 2, max: 200)\nkind = input("Average", "ema", options: ["sma", "ema", "hma"])\nplot(ma(close, n, kind), "Average")'} />
+
+### plot
+
+`plot(x, "Title", color:, width:, style:, pane:, back:)`
+
+Draws `x`, one point a bar. `style:` is `"line"`, `"dash"`, `"step"`, `"area"`, `"dots"` or `"histogram"`; `width:` is 1, 2 or 3; `back:` draws each point that many bars earlier. It gives `x` back, so `avg20 = plot(sma(close, 20), "SMA")` works.
+
+<FnDemo name="plot" code={'r = roc(close, 24)\nplot(r, "24 bars, %", pane: "roc", style: "area", color: r > 0 ? "green" : "red")'} />
+
+### fill
+
+`fill(a, b, color:, opacity:, pane:)`
+
+Colours the space between two values. They need not be plotted. Where either is `na` there is a gap.
+
+<FnDemo name="fill" code={'fast = plot(ema(close, 12), "Fast", color: "muted")\nslow = plot(ema(close, 26), "Slow", color: "muted")\nfill(fast, slow, color: fast > slow ? "green" : "red", opacity: 0.18)'} />
+
+### hline
+
+`hline(value, "Title", color:, pane:)`
+
+One level across the chart, at the value of the last bar.
+
+<FnDemo name="hline" code={'plot(rsi(close, 14), "RSI", pane: "rsi")\nhline(50, "Middle", pane: "rsi", color: "orange")'} />
+
+### mark
+
+`mark(cond, "Text", above:, color:, shape:, back:)`
+
+A marker on each bar where `cond` is true: under it, or over it with `above: true`. `back:` puts it that many bars earlier.
+
+<FnDemo name="mark" code={'mark(crossover(close, sma(close, 20)), "Up", color: "green", shape: "up")\nmark(crossunder(close, sma(close, 20)), "Down", color: "red", shape: "down", above: true)'} />
+
+### shade
+
+`shade(cond, color:, opacity:, pane:)`
+
+Colours the background of the bars where `cond` is true: the whole height of the chart, or one pane with `pane:`.
+
+<FnDemo name="shade" code={'shade(session("13:00-21:00", "1-5"), color: "blue", opacity: 0.08)'} />
+
+### paint
+
+`paint(cond, color:)`
+
+Colours the candles themselves. The last one to paint a bar wins; bars nobody paints keep their own colour.
+
+<FnDemo name="paint" code={'z = zscore(close, 50)\npaint(true, color: blend(z, -2, 2, "red", "green"))'} />
+
+### line
+
+`line(bar1, price1, bar2, price2, "Text", color:, width:, style:, extend:, pane:, id:)`
+
+A straight line between two points, each a bar number and a price. `extend: true` carries it on to the right edge. Give it an `id:` and drawing it again moves it instead of adding another.
+
+<FnDemo name="line" code={'ago = lowestbars(low, 60)\nbottom = lowest(low, 60)\nif last_bar\n  line(bar_index - ago, bottom, bar_index, close, "From the low", color: "orange", extend: true)'} />
+
+### box
+
+`box(bar1, top, bar2, bottom, "Text", color:, opacity:, extend:, pane:, id:)`
+
+A filled area between two bars and two prices, with a text if you like.
+
+<FnDemo name="box" code={'top = highest(high, 24)\nbottom = lowest(low, 24)\nif last_bar\n  box(bar_index - 23, top, bar_index, bottom, "Last 24 bars", color: "blue")'} />
+
+### label
+
+`label(bar, price, "Text", color:, above:, pane:, id:)`
+
+A text at a bar and a price, over the point or under it with `above: false`.
+
+<FnDemo name="label" code={'if last_bar\n  label(bar_index - 10, close, "Ten bars ago")'} />
+
+### erase
+
+`erase("id")`
+
+Takes away the shape with that `id:`. True when there was one.
+
+<FnDemo name="erase" code={'top = highest(high, 20)\nif close < top - 3 * atr(14)\n  erase("top")\nelse\n  line(bar_index - 20, top, bar_index, top, "Near its high", color: "green", id: "top")'} />
+
+### stat
+
+`stat("Name", value, color:)`
+
+A name and a value in a small table on the chart. Each name has one row, holding what the last bar gave it. Up to 24 rows.
+
+<FnDemo name="stat" code={'stat("RSI", str(rsi(close, 14), 0), color: rsi(close, 14) > 50 ? "green" : "red")\nstat("Volume", str(rvol(20), 1) + "× usual")'} />
+
+### blend
+
+`blend(x, from, to, "color", "color")`
+
+A colour between two, by where `x` is from one value to the other. Outside them it is the nearest of the two. Use it anywhere a `color:` goes.
+
+<FnDemo name="blend" code={'r = rsi(close, 14)\nplot(r, "RSI", pane: "rsi", width: 2, color: blend(r, 30, 70, "red", "green"))'} />
+
+### print
+
+`print(x, "Label")`
+
+Writes a value to the console with its bar, and gives the value back, so it can be put around any part of a line: `x = print(ema(close, 9), "ema") * 2`. The newest 300 are kept. See [Finding a mistake](/docs/scripting/debugging).
+
+<FnDemo name="print" code={'if bar_index > 20 and crossover(close, sma(close, 20))\n  print(close, "crossed at")'} />
+
+### alert
+
+`alert(cond, "Text")`
+
+Tells you when a bar closes with `cond` true, while the script is on the chart and the page is open. See [Alerts](/docs/scripting/drawing#alerts).
+
+<FnDemo name="alert" code={'up = crossover(rsi(close, 14), 50)\nmark(up, "Alert")\nalert(up, "RSI back over 50")'} />

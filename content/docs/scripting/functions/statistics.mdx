@@ -1,0 +1,103 @@
+---
+title: Statistics
+description: Spread, rank, and how two series move together.
+icon: Sigma
+---
+
+Each works on the last `bars` values of whatever you give it: a price, a change, or a series of your own. They divide by `bars`, not by `bars − 1`.
+
+### stdev
+
+`stdev(x, bars)`
+
+How far the values stray from their own average.
+
+<FnDemo name="stdev" code={'mid = sma(close, 20)\ndev = 2 * stdev(close, 20)\nplot(mid, "Middle", color: "muted", style: "dash")\nplot(mid + dev, "Upper band")\nplot(mid - dev, "Lower band")'} />
+
+### variance
+
+`variance(x, bars)`
+
+The standard deviation squared. Variances of independent things add up; deviations don't.
+
+<FnDemo name="variance" code={'plot(variance(roc(close, 1), 24), "Variance of returns", pane: "variance", style: "area")'} />
+
+### meandev
+
+`meandev(x, bars)`
+
+The average distance to the average. One extreme value moves it less than it moves `stdev`.
+
+<FnDemo name="meandev" code={'plot(stdev(close, 20), "Standard deviation", pane: "spread")\nplot(meandev(close, 20), "Mean deviation", pane: "spread", color: "orange")'} />
+
+### zscore
+
+`zscore(x, bars)`
+
+How many standard deviations `x` is from its average: 0 is usual, past 2 either way is rare. When nothing moved it is 0.
+
+<FnDemo name="zscore" code={'z = zscore(close, 50)\nplot(z, "Deviations", pane: "z", color: blend(abs(z), 0, 2.5, "muted", "orange"), width: 2)\nhline(2, pane: "z")\nhline(-2, pane: "z")'} />
+
+### median
+
+`median(x, bars)`
+
+The value in the middle when they are put in order. A single wild bar doesn't move it. Give it a list instead, without a length, for the median of that.
+
+<FnDemo name="median" code={'plot(median(close, 21), "Median")\nplot(sma(close, 21), "Average", color: "muted", style: "dash")'} />
+
+### percentile
+
+`percentile(x, bars, p)`
+
+The value `p` percent of the way up, in between two when it falls there. 50 is the median, 0 the lowest, 100 the highest.
+
+<FnDemo name="percentile" code={'plot(percentile(close, 60, 90), "90th", color: "green")\nplot(percentile(close, 60, 10), "10th", color: "red")'} />
+
+### percentrank
+
+`percentrank(x, bars)`
+
+What percent of the `bars` values before this one are at or under it. 100 means the highest in that time.
+
+<FnDemo name="percentrank" code={'plot(percentrank(natr(14), 100), "Is this wild for this market?", pane: "rank", style: "area")\nhline(80, pane: "rank")'} />
+
+### correlation
+
+`correlation(a, b, bars)`
+
+From 1, moving together, to −1, moving opposite. 0 is no straight-line link. Compare changes, not prices: two prices that both rose look alike whatever happened in between.
+
+<FnDemo name="correlation" code={'mine = roc(close, 1)\ntheirs = roc(market("ETH", close), 1)\nplot(correlation(mine, theirs, 48), "With ETH", pane: "together")\nhline(0, pane: "together")'} />
+
+### beta
+
+`beta(a, b, bars)`
+
+How much `a` has moved for each 1 that `b` moved. Above 1 it exaggerates the other's moves.
+
+<FnDemo name="beta" code={'mine = roc(market("SOL", close), 1)\ntheirs = roc(close, 1)\nplot(beta(mine, theirs, 48), "SOL for each 1% of BTC", pane: "beta")\nhline(1, pane: "beta")'} />
+
+### sum
+
+`sum(x, bars)`
+
+The last `bars` values added up.
+
+<FnDemo name="sum" code={'plot(sum(close > open ? volume : -volume, 20), "Volume, up less down", pane: "sum", style: "area")'} />
+
+### cum
+
+`cum(x)`
+
+Everything since the first bar on the chart, added up. A missing value counts as 0.
+
+<FnDemo name="cum" code={'plot(cum(percent(close, open)), "Sum of moves, %", pane: "cum", style: "area")'} />
+
+### count
+
+`count(cond, bars)`
+
+On how many of the last `bars` bars `cond` was true.
+
+<FnDemo name="count" code={'plot(count(close > open, 20), "Rising bars of 20", pane: "count")\nhline(10, "Half", pane: "count")'} />

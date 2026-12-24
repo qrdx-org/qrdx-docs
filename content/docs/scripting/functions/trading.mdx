@@ -1,0 +1,58 @@
+---
+title: Trading
+description: "Signals for the test: entries, exits, waiting orders and stops."
+icon: ArrowLeftRight
+---
+
+These signal; they never place an order. How each is filled, sized and counted is in [Testing a strategy](/docs/scripting/strategies).
+
+### buy
+
+`buy("Label", stop:, target:, trail:, size:, risk:, limit:, trigger:, expires:, add:)`
+
+Signals a long, filled at the next bar's open. All of these are optional:
+
+| Option | What it does |
+| --- | --- |
+| `stop:` `target:` | Prices to leave at |
+| `trail:` | A distance: the stop follows that far behind the best price |
+| `size:` | Percent of the balance. 100 without it |
+| `risk:` | Percent of the balance lost if the stop is hit; works the size out from `stop:` |
+| `limit:` | Waits for this price or better |
+| `trigger:` | Waits for this price or worse: a stop entry |
+| `expires:` | How many bars a waiting order lives |
+| `add:` | `true` adds to an open long instead of being ignored |
+
+<FnDemo name="buy" code={'risk = atr(14)\nif crossover(close, sma(close, 20))\n  buy("Up", stop: close - 2 * risk, target: close + 3 * risk)'} height={170} />
+
+### sell
+
+`sell("Label", stop:, target:, trail:, size:, risk:, limit:, trigger:, expires:, add:)`
+
+Signals a short on perps, with the same options. On spot it closes the long, and does nothing when there is none.
+
+<FnDemo name="sell" code={'risk = atr(14)\nif crossunder(close, sma(close, 20))\n  sell("Down", stop: close + 2 * risk, trail: 2 * risk)'} height={170} />
+
+### exit
+
+`exit("Label", size:, limit:, trigger:, expires:)`
+
+Closes whatever is open, long or short. `size: 50` closes half: a part exit with a label happens once in each trade, however often its line runs. `limit:` and `trigger:` wait for a price.
+
+<FnDemo name="exit" code={'if crossover(close, sma(close, 20))\n  buy("Up")\nif open_profit > 1\n  exit("Half off", size: 50)\nif crossunder(close, sma(close, 20))\n  exit("Down")'} height={170} />
+
+### protect
+
+`protect(stop:, target:, trail:)`
+
+Moves the stop, the target or the trailing distance of the open trade, from the next bar on. Does nothing without one. Leave out what you don't want to touch; give `na` to take it away.
+
+<FnDemo name="protect" code={'risk = atr(14)\nif crossover(close, sma(close, 20))\n  buy("Up", stop: close - 2 * risk)\n// Once it is one range ahead, no worse than what it paid\nif position > 0 and close > entry_price + risk\n  protect(stop: entry_price)'} height={170} />
+
+### cancel
+
+`cancel("Label")`
+
+Takes back a waiting order by its label, or all of them without one. True when there was one.
+
+<FnDemo name="cancel" code={'[top, middle, bottom] = donchian(20)\nbuy("Dip", limit: bottom[1], target: middle)\nif rsi(close, 14) < 25\n  cancel("Dip")'} height={170} />

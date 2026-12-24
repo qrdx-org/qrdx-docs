@@ -34,8 +34,8 @@ Available in every page, besides Markdown: `Callout`, `Cards`/`Card`, `Steps`/`S
 | `<ContractPlayground template="counter" />` | Solidity compiled in the browser (solc 0.8.30 from binaries.soliditylang.org, in a Web Worker, EVM Shanghai), deployed through QRDX Wallet signed post-quantum (`qrdx_sendPQTransaction`, no `to`) or with the classic key (`eth_sendTransaction`), then called: reads over JSON-RPC, writes through the wallet, events decoded with viem. Templates in `components/interactive/contracts.ts`; deployments remembered per network in the browser |
 
 | `<RefFinder kind="rpc" label="…" />` | on a page of tables: filters rows as you type (`/` goes to it); with `kind`, a press on a method or endpoint runs it in a panel |
-| `<ScriptLab code={`…`} />`, `<FnDemo code={'…'} />` | a QRDX Script editor with its chart, inputs, backtest, share link and *Open in Trade*; and a small one for a single idea |
-| `<BarStepper />`, `<FillLab />`, `<FnIndex />` | a script stepped bar by bar; how an order fills inside a bar; every function, searchable |
+| `<ScriptLab code={`…`} />`, `<ScriptLab example="…" />`, `<FnDemo code={'…'} />` | a QRDX Script editor with its chart, inputs, backtest, share link and *Open in Trade*; and a small one for a single idea |
+| `<BarStepper />`, `<FillLab />`, `<FnIndex />` | a script stepped bar by bar; how an order fills inside a bar; every function by name or by what it does, with links to its page |
 
 Every network component has a network menu (testnet, a local node, or any node URL), shared across the page and remembered per browser.
 
@@ -45,8 +45,9 @@ Every network component has a network menu (testnet, a local node, or any node U
 
 `content/docs/scripting/` documents the language that runs under the chart on trade.qrdx.org, and runs it here with the same engine.
 
-- `lib/script/` is a **copy** of qrdx-trade's `lib/script` (and the indicators it uses). `pnpm script:sync` refreshes it from `../qrdx-trade`; never edit the copy.
-- `pnpm script:check` fails when the copy is behind, when a script on any page does not run, or when a function or name the engine has is missing from the reference. Run it after changing either side.
+- `lib/script/` is a **copy** of qrdx-trade's `lib/script` (and the indicators it uses); only `grammar.ts`, the colours of code blocks, is this site's own. `pnpm script:sync` refreshes it from `../qrdx-trade`; never edit the copy.
+- Each function is explained once, under a `###` heading with its name and its pattern below it, on its group's page in `content/docs/scripting/functions/`. `lib/script-pages.ts` says which group is which page. Trade and the editors here link to `/docs/scripting/functions#name`, which sends the reader on.
+- `pnpm script:check` fails when the copy is behind, when a script on any page does not run, warns or shows nothing, or when a function, name or built-in library the engine has is missing from the reference. Run it after changing either side.
 - Charts use the trade API's index candles (Coinbase, Kraken), labelled with their source. Until the API answers they show real candles saved in `public/candles/`, labelled with the day they were saved; `pnpm candles:save` takes new ones. Nothing is generated.
 - MDX removes up to two leading spaces from each line of a template-literal attribute, so indent script lines there with four spaces where you want two.
 

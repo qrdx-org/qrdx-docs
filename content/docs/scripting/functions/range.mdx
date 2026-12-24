@@ -1,0 +1,87 @@
+---
+title: Range and bands
+description: How far the price usually goes, and the highs and lows around it.
+icon: MoveVertical
+---
+
+What these measure is distance: for stops, bands, breakouts, and for telling a quiet market from a wild one.
+
+### atr
+
+`atr(bars)`
+
+Average true range: how far the price usually travels in one bar, gaps from the bar before included. In the market's own price, so it suits stops and bands. Smoothed with `rma`.
+
+<FnDemo name="atr" code={'mid = ema(close, 20)\nplot(mid + 2 * atr(14), "Upper", color: "muted")\nplot(mid - 2 * atr(14), "Lower", color: "muted")'} />
+
+### natr
+
+`natr(bars)`
+
+`atr` in percent of the price: one number to compare a wild coin with a calm one, or this month with last.
+
+<FnDemo name="natr" code={'plot(natr(14), "ATR, %", pane: "natr", style: "area")'} />
+
+### tr
+
+`tr()`
+
+This bar's true range alone: its height, or the distance to the last close when that is further.
+
+<FnDemo name="tr" code={'plot(tr() / atr(14), "Times the usual", pane: "tr", style: "histogram", color: tr() > 2 * atr(14) ? "orange" : "muted")'} />
+
+### bb
+
+`bb(x, bars, mult = 2)`
+
+Bollinger bands: a plain average with `mult` standard deviations on each side. About nine closes in ten end inside two.
+
+<FnDemo name="bb" code={'[upper, middle, lower] = bb(close, 20)\nplot(upper, "Upper")\nplot(middle, "Middle", color: "muted", style: "dash")\nplot(lower, "Lower")\nfill(upper, lower, opacity: 0.05)'} />
+
+### keltner
+
+`keltner(x, bars, mult = 2)`
+
+An `ema` with `mult` average ranges on each side. Smoother than Bollinger bands, as a single wild close moves it less. The ranges use the same length as the average.
+
+<FnDemo name="keltner" code={'[upper, middle, lower] = keltner(close, 20)\nplot(upper, "Upper")\nplot(middle, "Middle", color: "muted", style: "dash")\nplot(lower, "Lower")\nfill(upper, lower, color: "blue", opacity: 0.06)'} />
+
+### donchian
+
+`donchian(bars)`
+
+The highest high and the lowest low of the last `bars` bars, and their middle. This bar counts: for a breakout, compare with the channel a bar ago, `top[1]`.
+
+<FnDemo name="donchian" code={'[top, middle, bottom] = donchian(20)\nplot(top, "Top", style: "step")\nplot(middle, "Middle", color: "muted", style: "dash")\nplot(bottom, "Bottom", style: "step")'} />
+
+### highest
+
+`highest(x, bars)`
+
+The highest of the last `bars` values, this bar's included. To ask whether the price breaks out of the range *before* it, use the range one bar ago: `highest(high, 20)[1]`.
+
+<FnDemo name="highest" code={'top = highest(high, 20)[1]\nplot(top, "Highest of 20", style: "dash")\nmark(close > top, "", color: "green")'} />
+
+### lowest
+
+`lowest(x, bars)`
+
+The lowest of the last `bars` values, this bar's included.
+
+<FnDemo name="lowest" code={'low20 = lowest(low, 20)[1]\nplot(low20, "Lowest of 20", style: "dash")\nmark(close < low20, "", color: "red")'} />
+
+### highestbars
+
+`highestbars(x, bars)`
+
+How many bars ago the highest of them was: 0 for this one. With [`line`](/docs/scripting/functions/drawing#line) and [`label`](/docs/scripting/functions/drawing#label) it says where to draw.
+
+<FnDemo name="highestbars" code={'ago = highestbars(high, 60)\ntop = highest(high, 60)\nif last_bar\n  label(bar_index - ago, top, "Highest, " + ago + " bars ago")'} />
+
+### lowestbars
+
+`lowestbars(x, bars)`
+
+The same for the lowest.
+
+<FnDemo name="lowestbars" code={'ago = lowestbars(low, 60)\nbottom = lowest(low, 60)\nif last_bar\n  label(bar_index - ago, bottom, "Lowest, " + ago + " bars ago", above: false)'} />

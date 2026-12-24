@@ -1,0 +1,22 @@
+{
+  "title": "Functions",
+  "icon": "SquareFunction",
+  "pages": [
+    "averages",
+    "trend",
+    "momentum",
+    "range",
+    "volume",
+    "statistics",
+    "events",
+    "patterns",
+    "time",
+    "data",
+    "maths",
+    "text",
+    "lists",
+    "drawing",
+    "trading",
+    "names"
+  ]
+}

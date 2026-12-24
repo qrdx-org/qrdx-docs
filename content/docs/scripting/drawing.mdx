@@ -1,24 +1,45 @@
 ---
 title: Drawing on the chart
-description: Lines, levels, marks, panes and colours, the settings a reader can change, and alerts.
+description: Lines, fills, boxes, labels, tables, painted candles, the settings a reader can change, and alerts.
 icon: PencilRuler
 ---
 
-Everything a script shows comes from four functions: `plot`, `hline`, `mark` and `alert`. This one uses all of them.
+A script can draw in the price chart, under it, on the candles themselves, and in a small table on top. This one does a bit of each:
 
-<ScriptLab title="Everything drawn at once" code={`// RSI in its own pane, with levels and marks
-length = input("Length", 14, min: 2, max: 50)
-low_at = input("Low", 35, min: 5, max: 50)
-r = rsi(close, length)
+<ScriptLab title="A bit of everything" code={`// Trend in the background, a filled band, levels and a table
+length = input("Length", 20, min: 5, max: 100)
+[top, mid, bottom] = keltner(close, length)
+up = mid > mid[5]
 
-plot(r, "RSI", pane: "rsi", width: 2, color: r < low_at ? "green" : "fg")
-hline(low_at, "Low", pane: "rsi")
-hline(70, "High", pane: "rsi")
+plot(mid, "Middle", width: 2, color: up ? "green" : "red")
+fill(top, bottom, opacity: 0.07)
+paint(close > top, color: "green")
+paint(close < bottom, color: "red")
 
-turned = crossover(r, low_at)
-mark(turned, "Turned", color: "green")
-alert(turned, "RSI turned up")
+r = rsi(close, 14)
+plot(r, "RSI", pane: "rsi", color: blend(r, 30, 70, "red", "green"), width: 2)
+hline(50, "Middle", pane: "rsi")
+shade(r > 70 or r < 30, pane: "rsi", color: "orange", opacity: 0.1)
+
+ago = highestbars(high, 60)
+peak = highest(high, 60)
+if last_bar
+    line(bar_index - ago, peak, bar_index, peak, "High of 60 bars", color: "blue", style: "dash", extend: true)
+
+stat("Trend", up ? "Up" : "Down", color: up ? "green" : "red")
+stat("RSI", str(r, 0))
+stat("From the high", str(percent(close, peak), 1) + "%")
 `} />
+
+| To show | Use |
+| --- | --- |
+| A value that changes from bar to bar | [`plot`](#lines) |
+| The room between two values | [`fill`](#fills) |
+| A stretch of time, or a state | [`shade`](#background-and-candles), `paint` |
+| One moment | [`mark`](#marks) |
+| A fixed level | [`hline`](#levels) |
+| Something at a place: a zone, a trend line, a note | [`box`, `line`, `label`](#boxes-lines-and-labels) |
+| A figure that only matters now | [`stat`](#a-table) |
 
 ## Lines
 
@@ -29,10 +50,21 @@ plot(x, "Title", color: "orange", width: 2, style: "dash", pane: "price")
 | Option | Values | Without it |
 | --- | --- | --- |
 | `"Title"` | Any text, up to 60 characters | “Plot 1”, “Plot 2”… |
-| `color:` | [A name or `"#rrggbb"`](#colours). Can change from bar to bar | The page's ink |
+| `color:` | [A name, `"#rrggbb"` or a blend](#colours). Can change from bar to bar | The page's ink |
 | `width:` | `1`, `2` or `3` | `1` |
-| `style:` | `"line"`, `"dash"` or `"histogram"` | `"line"` |
+| `style:` | One of the six below | `"line"` |
 | `pane:` | `"price"`, or any name of your own | `"price"` |
+| `back:` | How many bars earlier to draw each point | `0` |
+
+| Style | For |
+| --- | --- |
+| `"line"` `"dash"` | Averages, bands |
+| `"step"` | Values that jump: levels, stops, longer timeframes |
+| `"area"` | One value against zero |
+| `"histogram"` | Bars from zero, up or down |
+| `"dots"` | Values that come and go, such as a parabolic stop |
+
+<FnDemo name="Styles" code={'plot(highest(high, 20)[1], "Step", style: "step", color: "green")\nplot(psar(), "Dots", style: "dots", color: "orange")\nr = roc(close, 12)\nplot(r, "Area", pane: "roc", style: "area", color: r > 0 ? "green" : "red")'} height={170} />
 
 `plot(na)` leaves a gap. This draws the line only while the price is above it:
 
@@ -43,21 +75,37 @@ plot(close > base ? base : na, "Support")
 
 The title, style, width and pane are taken from the first bar. Only the value and the colour can change along the way.
 
+`back:` shifts the drawing, never the value. A swing is only known a few bars after it happened; `back:` puts it where it was, while your rules still see it when it became known:
+
+```qrdx
+p = pivotlow(low, 5, 5)
+mark(not na(p), "Low", back: 5, color: "green")
+```
+
 ## Panes
 
 Lines on `"price"` share the price scale. Something on another scale, such as an RSI from 0 to 100, needs its own space under the chart. Give it any name with `pane:`, and everything with the same name is drawn together.
 
 ```qrdx
-gap = macd(close, 12, 26)
+[gap, signal, hist] = macd(close, 12, 26, 9)
+plot(hist, "Histogram", pane: "macd", style: "histogram", color: hist > 0 ? "green" : "red")
 plot(gap, "MACD", pane: "macd")
-plot(ema(gap, 9), "Signal", pane: "macd", color: "orange")
+plot(signal, "Signal", pane: "macd", color: "orange")
 ```
 
-## Histograms
+## Fills
 
-Bars from zero up or down. A colour that depends on the value is what makes one readable:
+`fill(a, b)` colours the room between two values, plotted or not. The colour can change with the bar, and a value of `na` on either side leaves a gap.
 
-<FnDemo code={'gap = macd(close, 12, 26)\nh = gap - ema(gap, 9)\nplot(h, "Histogram", pane: "macd", style: "histogram", color: h > 0 ? "green" : "red")'} />
+<FnDemo name="Fills" code={'[top, mid, bottom] = bb(close, 20)\nfill(top, bottom, opacity: 0.08)\n// Only the part where the price is outside\nfill(close, close > top ? top : na, color: "green", opacity: 0.35)\nfill(close, close < bottom ? bottom : na, color: "red", opacity: 0.35)'} height={170} />
+
+## Background and candles
+
+`shade(cond)` colours the background of every bar where something is true: a session, a trend, a time to stay out. With `pane:` it shades only that pane.
+
+`paint(cond)` colours the candles instead. When several paint the same bar, the last one wins.
+
+<FnDemo name="Background and candles" code={'calm = percentrank(atr(14), 100) < 20\nshade(calm, color: "blue", opacity: 0.12)\npaint(volume > 2 * sma(volume, 50), color: "orange")'} height={170} />
 
 ## Levels
 
@@ -65,14 +113,40 @@ Bars from zero up or down. A colour that depends on the value is what makes one 
 
 ## Marks
 
-`mark(cond, "Text")` puts a dot on every bar where `cond` is true: under the bar, or over it with `above: true`. The text shows once the chart is zoomed in enough to fit it. Marks are drawn on the price, whatever pane the rest is in.
+`mark(cond, "Text")` puts a marker on every bar where `cond` is true: under the bar, or over it with `above: true`. `shape:` is `"dot"`, `"up"`, `"down"` or `"square"`. The text shows once the chart is zoomed in enough to fit it. Marks are drawn on the price, whatever pane the rest is in.
 
-A condition that stays true marks every bar. To mark only where it starts, ask for the bar where it wasn't true before:
+A condition that stays true marks every bar. To mark only where it begins, use `starts`:
 
 ```qrdx
 wild = atr(14) > 1.5 * sma(atr(14), 50)
-mark(wild and not wild[1], "Wild", above: true, color: "orange")
+mark(starts(wild), "Wild", above: true, color: "orange", shape: "down")
 ```
+
+## Boxes, lines and labels
+
+These go anywhere: from one bar and price to another. A bar is given by its number, so `bar_index - 10` is ten bars ago, and up to 200 bars past the last one is allowed.
+
+```qrdx
+box(bar_index - 20, 48000, bar_index, 47000, "Zone", color: "blue")
+line(bar_index - 20, 47000, bar_index, 48000, "Trend", extend: true)
+label(bar_index, 48000, "Here")
+```
+
+**One that moves, or many that stay.** Without an `id:`, every bar that gets to the line adds another shape. With one, drawing it again moves the same shape:
+
+<FnDemo name="A box a day" code={'var from = 0\nvar top = high\nvar bottom = low\nif newday()\n  from = bar_index\n  top = high\n  bottom = low\ntop = max(top, high)\nbottom = min(bottom, low)\n// The same id all day, a new one tomorrow\nbox(from, top, bar_index, bottom, color: close > open[bar_index - from] ? "green" : "red", opacity: 0.08, id: "day " + from)'} height={170} />
+
+`erase("id")` takes one away again: the example [Fair value gaps](/docs/scripting/examples) drops each box once its gap is filled.
+
+If only the present matters, draw under `if last_bar`. It is quicker, and leaves nothing behind.
+
+## A table
+
+`stat("Name", value)` adds a row to a small table on the chart. Each name has one row and shows what the newest bar gave it. Give numbers a length with `str(x, 1)`.
+
+<ScriptLab example="dashboard" />
+
+On a narrow chart it starts folded: press it to open it.
 
 ## Colours
 
@@ -83,7 +157,9 @@ mark(wild and not wild[1], "Wild", above: true, color: "orange")
 | `"green"`, `"bid"` | The green of a bid |
 | `"red"`, `"ask"` | The red of an ask |
 | `"orange"`, `"yellow"`, `"warn"` | The warning colour |
+| `"blue"`, `"purple"`, `"teal"`, `"pink"` | For telling lines apart |
 | `"#3b82f6"` | Exactly that, in both themes |
+| `blend(x, 30, 70, "red", "green")` | Between two of them, by where `x` is |
 
 The names follow the theme, so a script made in the dark reads well in the light. A hex colour goes in quotes, since a bare `#` starts a comment. A name it doesn't know is drawn in ink.
 
@@ -91,21 +167,39 @@ The names follow the theme, so a script made in the dark reads well in the light
 
 ```qrdx
 length = input("Length", 14, min: 2, max: 100)
+stop_at = input("Stop, ATRs", 2, min: 0.5, max: 6, step: 0.5)
 longs_only = input("Longs only", true)
+kind = input("Average", "ema", options: ["sma", "ema", "hma"])
+other = input("Compare with", "ETH")
 ```
 
-An `input` shows up under **Settings** with its name. With both `min:` and `max:` it gets a slider; a whole-number default moves in whole numbers, and one like `0.5` in tenths. A default of `true` or `false` becomes a switch.
+An `input` shows up under **Settings** with its name. What it looks like follows from its default:
+
+| Default | Under Settings |
+| --- | --- |
+| A number | A field, and a slider when it has both `min:` and `max:` |
+| `true` or `false` | A switch |
+| A text with `options:` | A choice of those |
+| A text without | A field |
+
+`step:` is how far the slider moves at once. Without it, whole numbers move by one and others in a hundred parts of the range. `group: "Exit"` puts settings under a heading, and `about: "…"` adds a line under one.
+
+<FnDemo name="Settings" code={'n = input("Length", 34, min: 5, max: 200, group: "Average", about: "Longer reacts later, and turns less often")\nkind = input("Kind", "hma", options: ["sma", "ema", "wma", "hma", "dema"], group: "Average")\nbands = input("Bands", true, group: "Bands")\nmult = input("Width, ATRs", 2, min: 0.5, max: 5, step: 0.5, group: "Bands")\nm = plot(ma(close, n, kind), "Average", width: 2)\nr = mult * atr(14)\nfill(bands ? m + r : na, bands ? m - r : na, opacity: 0.1)'} height={170} />
 
 - Two inputs with the same name are the same setting.
 - A value outside `min` and `max` is moved to the nearest end.
-- Write inputs at the top, outside any `if`: they are read on the first bar.
+- Write inputs at the top, outside any `if`, so that they are all there from the first bar.
+
+With a strategy, each setting also gets [**Try a range**](/docs/scripting/strategies#one-setting-every-value).
 
 ## Alerts
 
 `alert(cond, "Text")` tells you when a bar **closes** with `cond` true: a note in Trade, and a browser notification if you allowed them. The script has to be **On chart** and the page open. It says nothing about older bars; to see those, `mark` the same condition.
 
+The text can hold values: `alert(up, "RSI back over 50 at " + str(close, 0))`.
+
 Buy and sell signals already come with a note, so they don't need an alert as well.
 
 ## How much fits
 
-24 lines and 1,000 marks to a script. Marks after the thousandth aren't drawn, so mark events, not states. See [Errors and limits](/docs/scripting/errors#limits).
+40 lines, 20 fills, 20 shades, 300 shapes, 1,000 marks and 24 rows in the table. Past the 300 shapes and 1,000 marks the oldest make way for the newest. See [Errors and limits](/docs/scripting/errors#limits).

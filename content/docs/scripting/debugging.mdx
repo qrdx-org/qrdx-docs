@@ -1,0 +1,67 @@
+---
+title: Finding a mistake
+description: Print values, read them bar by bar, and narrow down why a script doesn't do what you meant.
+icon: Bug
+---
+
+A script that stops with an error [says where and why](/docs/scripting/errors). This page is about the other kind: it runs, and does something else than you wanted.
+
+## Print it
+
+`print` writes a value to the **Console**, with the bar it belongs to. Open the tab and look:
+
+<ScriptLab side="console" title="What crossed, and when" code={`fast = ema(close, 9)
+slow = ema(close, 21)
+plot(fast, "Fast")
+plot(slow, "Slow", color: "muted")
+
+if crossover(fast, slow)
+    print(close, "crossed up at")
+    print(bars_held, "bars held")
+    buy("Up")
+if crossunder(fast, slow)
+    exit("Down")
+`} />
+
+It gives its value back, so it can be slipped around part of a line without changing what the line does:
+
+```qrdx
+risk = 2 * print(atr(14), "range")
+```
+
+- **On every bar, it says something on every bar.** Put it under the `if` you are wondering about, or under `if last_bar` to see only the newest. The latest 300 are kept.
+- **Point at a line** in the console for its bar number and the line of the script that wrote it.
+- **Anything can be printed**: lists show their items, and what has no value shows as `na`.
+
+## Or draw it
+
+A value on the chart is often quicker to read than fifty in a list. Give it a pane of its own while you look:
+
+```qrdx
+ready = adx(14) > 25 and close > ema(close, 50)
+plot(ready ? 1 : 0, "Ready", pane: "debug", style: "area")
+shade(ready, color: "orange", opacity: 0.1)
+```
+
+`shade` shows where a condition is true. If nothing is ever shaded, take its parts one at a time.
+
+For values that only matter now, `stat("ADX", adx(14))` puts them in the table on the chart.
+
+## Usual suspects
+
+| What you see | Look for |
+| --- | --- |
+| A line starts late, or never | A length that needs more bars than the chart has. A 200-bar average is `na` for 199 bars |
+| A condition is never true | One side of it is `na`: every comparison with `na` is false. Print both sides |
+| `x == na` is never true | Ask with `na(x)` |
+| An average jumps about | It is inside an `if` or behind one, and misses bars. Move it above the block |
+| A counter never gets past 1 | `n = 0` at the top runs on every bar. Write `var n = 0` |
+| It marks twenty bars in a row | The condition is a state. Use `starts(cond)` for the bar where it begins |
+| `buy` runs, and no trade follows | There is one already, so the signal is not new. Print `position` |
+| A trade opens a bar late | It should: a signal is known at the close, and [fills at the next open](/docs/scripting/execution#why-it-fills-on-the-next-bar) |
+| `higher` or `market` is empty | Results says under **Also reads** whether those candles have arrived |
+| It works on 1h and not on 1d | Hours and sessions mean nothing on daily bars, and `vwap` starts over on each |
+
+## Make it smaller
+
+Select half of the lines and press <kbd>Ctrl</kbd> <kbd>/</kbd> to turn them into comments. If the oddity is still there, it is in the other half. Three or four rounds find any line. The same keys bring them back.

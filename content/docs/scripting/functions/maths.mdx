@@ -1,0 +1,183 @@
+---
+title: Maths
+description: "Numbers: rounding, limits, powers and logs."
+icon: Calculator
+---
+
+All of these give `na` for `na`, apart from `na` and `nz`, which are there to deal with it, and `between`, which is then false. There is no whole-number type: `5 / 2` is 2.5.
+
+### na
+
+`na(x)`
+
+True when `x` has no value. Without brackets, `na` is that missing value itself.
+
+<FnDemo name="na" code={'slow = sma(close, 200)\nstat("Bars without a value", cum(na(slow) ? 1 : 0))'} />
+
+### nz
+
+`nz(x, or = 0)`
+
+`x`, or the second value when `x` is `na`.
+
+<FnDemo name="nz" code={'since = barssince(position != 0)\nstat("since", since)\nstat("nz(since, 1000)", nz(since, 1000))'} />
+
+### abs
+
+`abs(x)`
+
+`x` without its sign.
+
+<FnDemo name="abs" code={'stat("abs(-3)", abs(-3))'} />
+
+### sign
+
+`sign(x)`
+
+1, −1 or 0. Handy for comparing directions: `sign(a) == sign(b)`.
+
+<FnDemo name="sign" code={'stat("sign(-0.2)", sign(-0.2))\nstat("sign(change(close))", sign(change(close)))'} />
+
+### min
+
+`min(a, b, …)`
+
+The smallest of the values given, as many as you like, or the smallest in a list.
+
+<FnDemo name="min" code={'stat("min(3, 1, 2)", min(3, 1, 2))\nstat("min([5, 4, 9])", min([5, 4, 9]))'} />
+
+### max
+
+`max(a, b, …)`
+
+The largest. `highest(x, bars)` is the one that looks back over bars.
+
+<FnDemo name="max" code={'stat("max(3, 1, 2)", max(3, 1, 2))\nstat("max([5, 4, 9])", max([5, 4, 9]))'} />
+
+### avg
+
+`avg(a, b, …)`
+
+Their average.
+
+<FnDemo name="avg" code={'stat("avg(3, 1, 2)", avg(3, 1, 2))\nstat("avg(high, low) == hl2", avg(high, low) == hl2)'} />
+
+### clamp
+
+`clamp(x, low, high)`
+
+`x`, but never under `low` or over `high`.
+
+<FnDemo name="clamp" code={'stat("clamp(120, 0, 100)", clamp(120, 0, 100))\nstat("clamp(-5, 0, 100)", clamp(-5, 0, 100))'} />
+
+### between
+
+`between(x, a, b)`
+
+True when `x` is from one to the other, ends included. It doesn't matter which is larger.
+
+<FnDemo name="between" code={'stat("between(5, 1, 10)", between(5, 1, 10))\nstat("between(5, 10, 1)", between(5, 10, 1))'} />
+
+### percent
+
+`percent(a, b)`
+
+How far `a` is from `b`, in percent of `b`.
+
+<FnDemo name="percent" code={'stat("percent(110, 100)", percent(110, 100))\nstat("From the day\'s average", str(percent(close, vwap()), 2) + "%")'} />
+
+### round
+
+`round(x, places = 0)`
+
+Rounded to that many places after the point.
+
+<FnDemo name="round" code={'stat("round(2.345)", round(2.345))\nstat("round(2.345, 1)", round(2.345, 1))'} />
+
+### snap
+
+`snap(x, step)`
+
+The nearest whole number of steps: for round levels, or a price at a market's tick size.
+
+<FnDemo name="snap" code={'stat("snap(103, 25)", snap(103, 25))\nstat("Nearest 500 to the price", snap(close, 500))'} />
+
+### floor
+
+`floor(x)`
+
+Down to a whole number.
+
+<FnDemo name="floor" code={'stat("floor(2.9)", floor(2.9))\nstat("floor(-1.2)", floor(-1.2))'} />
+
+### ceil
+
+`ceil(x)`
+
+Up to a whole number.
+
+<FnDemo name="ceil" code={'stat("ceil(2.1)", ceil(2.1))'} />
+
+### sqrt
+
+`sqrt(x)`
+
+Square root; `na` below zero.
+
+<FnDemo name="sqrt" code={'stat("sqrt(81)", sqrt(81))'} />
+
+### pow
+
+`pow(x, y)`
+
+`x` to the power `y`. There is no `^`.
+
+<FnDemo name="pow" code={'stat("pow(2, 10)", pow(2, 10))'} />
+
+### log
+
+`log(x)`
+
+Natural logarithm; `na` at zero and below. `log(close / close[1])` is the log return.
+
+<FnDemo name="log" code={'// A year of hourly volatility, in percent\nr = log(close / close[1])\nplot(100 * stdev(r, 48) * sqrt(24 * 365), "Volatility, %", pane: "vol", style: "area")'} />
+
+### log10
+
+`log10(x)`
+
+Logarithm to base 10: how many digits a number has, less one.
+
+<FnDemo name="log10" code={'stat("log10(1000)", log10(1000))'} />
+
+### exp
+
+`exp(x)`
+
+e to the power `x`, the opposite of `log`.
+
+<FnDemo name="exp" code={'stat("exp(1)", exp(1))\nstat("exp(log(7))", exp(log(7)))'} />
+
+### sin
+
+`sin(x)`
+
+Sine. Angles are in radians: a full turn is `2 * pi`.
+
+<FnDemo name="sin" code={'plot(sin(2 * pi * (hour + minute / 60) / 24), "Time of day", pane: "sin")'} />
+
+### cos
+
+`cos(x)`
+
+Cosine.
+
+<FnDemo name="cos" code={'stat("cos(pi)", cos(pi))'} />
+
+### atan
+
+`atan(x)`
+
+The angle whose tangent is `x`. Squeezes any number into −1.57 to 1.57.
+
+<FnDemo name="atan" code={'stat("atan(1) * 4", atan(1) * 4)'} />

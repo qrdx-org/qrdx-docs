@@ -1,6 +1,6 @@
 ---
 title: Testing a strategy
-description: What buy, sell, exit and protect do, exactly how a tested trade is filled, and how to read the result without fooling yourself.
+description: Entries, exits, sizes and waiting orders, exactly how a tested trade is filled, and how to read the result without fooling yourself.
 icon: FlaskConical
 ---
 
@@ -12,55 +12,141 @@ A script that signals is tested on the bars the chart holds. The test follows a 
 
 | Function | On perps | On spot |
 | --- | --- | --- |
-| `buy("Label", stop:, target:)` | Opens a long. Closes a short first | Buys |
-| `sell("Label", stop:, target:)` | Opens a short. Closes a long first | Sells what it holds. Never goes short |
-| `exit("Label")` | Closes either | Sells what it holds |
-| `protect(stop:, target:)` | Moves the open trade's stop or target | The same |
+| `buy("Label", …)` | Opens a long. Closes a short first | Buys |
+| `sell("Label", …)` | Opens a short. Closes a long first | Sells what it holds. Never goes short |
+| `exit("Label", …)` | Closes either, or a part | Sells what it holds, or a part |
+| `protect(stop:, target:, trail:)` | Moves the open trade's stop or target | The same |
+| `cancel("Label")` | Takes back a waiting order | The same |
 
-One trade at a time, always with the whole balance. There is no adding to a position and no part exit.
-
-- **A repeated signal isn't a new one.** Saying `buy` again while long does nothing, except that a `stop:` or `target:` on it replaces the old one.
+- **There is one position at a time.** It can be [added to](#adding-and-taking-off) and taken off in parts.
+- **A repeated signal isn't a new one.** Saying `buy` again while long does nothing, except that a `stop:`, `target:` or `trail:` on it replaces the old one.
 - **The opposite signal turns round.** On perps, `sell` while long closes the long and opens a short at the same open.
-- **The last signal on a bar wins** when more than one is made.
+- **The last signal on a bar wins** when more than one is made for the next open.
 
 ## How a trade is filled
 
 | Event | Price | Slippage |
 | --- | --- | --- |
 | Signal | The next bar's open | Against you |
-| Stop | The stop, or the bar's open when it gapped past it | Against you |
-| Target | The target, or the bar's open when it gapped past it | None: it is a resting order |
+| `stop:` and `trail:` | The stop, or the bar's open when it gapped past it | Against you |
+| `trigger:` | The trigger, or the bar's open when it gapped past it | Against you |
+| `target:` and `limit:` | The price, or the bar's open when that is better | None: it is a resting order |
 
-- **The fee** is taken on every fill, in and out.
+- **The fee** is taken on every fill, in and out, from what changes hands.
 - **A bar that reaches both the stop and the target counts as the stop.** The bar doesn't say which came first, so the test takes the worse one.
-- **The bar it buys on counts too.** A trade can open and be stopped inside the same bar.
+- **The bar it buys on counts too.** A trade can open and be stopped inside the same bar. After a `limit:` fill, a target on that bar only counts if the bar also closed past it, since its high may have come before the fill.
 - **Funding isn't included.** On perps, holding a position also pays or earns [funding](/docs/guides/perpetuals). The longer a strategy holds, the more that matters.
-- **There is no leverage** in the test. Net is what the whole balance would have done at 1×.
+
+## How much
+
+Without a size, a trade uses the whole balance. Two options change that:
+
+```qrdx
+up = crossover(close, sma(close, 20))
+risk = atr(14)
+if up
+  buy("A quarter", size: 25)
+if up
+  buy("One percent at risk", risk: 1, stop: close - 2 * risk)
+```
+
+- **`size:`** is a percent of the balance as it is then.
+- **`risk:`** is the percent of the balance you lose if the stop is hit, before costs. The size follows from how far away the stop is, so a wide stop makes a small trade. It needs a `stop:`.
+
+On perps a position can be up to 500% of the balance, on spot 100%. Above 100% losses count for more too, and one that uses up the balance ends the test's money, as **Nothing left** under Trades.
+
+<ScriptLab example="fixed-risk" />
+
+## Orders that wait
+
+A signal can wait for a price instead of taking the next open:
+
+- **`limit:`** waits for that price or better: to buy lower, or sell higher.
+- **`trigger:`** waits for that price or worse: to buy once it breaks above, or sell once it breaks below.
+
+```qrdx
+[top, middle, bottom] = bb(close, 20)
+buy("Dip", limit: bottom, target: middle, stop: bottom - 2 * atr(14), expires: 5)
+```
+
+- **Saying it again with the same label moves it**, so this limit follows the band from bar to bar. Another label is another order. At most 20 wait at once.
+- **`expires:`** takes it back after that many bars. Without it, it waits until it fills, or until `cancel`.
+- On the chart, a waiting order is a dot on the bar that gave it, and an arrow where it filled.
+- An `exit` can wait as well: `exit("Half", size: 50, limit: entry_price * 1.03)`. Waiting exits go when the trade ends.
+
+<ScriptLab example="band-limit" />
 
 ## Moving a stop
 
-`protect` changes the open trade. Called on every bar, it makes a trailing stop:
+`trail:` is a distance. The stop follows that far behind the best price since the trade opened, and never moves back:
+
+```qrdx
+top = highest(high, 20)[1]
+room = 3 * atr(14)
+if crossover(close, top)
+  buy("Breakout", trail: room)
+```
+
+`protect` puts the stop wherever you say, including further away. Called on every bar, it can follow a line of your own:
 
 <ScriptLab example="breakout" />
 
 It takes effect from the next bar on, because the current one is already over. If a new stop is on the wrong side of the price, the trade is closed at the next open.
 
-`protect` moves the stop to wherever you say, including further away. To let it only rise, keep the highest one yourself, as this example does with `max`.
+## Adding and taking off
+
+`add: true` buys more while long, or sells more while short, instead of being ignored. The entry price becomes the average, and a trade can be added to ten times.
+
+`exit("Label", size: 50)` closes half of what is left. **Each label does so once a trade**, however many bars its condition holds, so two steps need two labels:
+
+```qrdx
+room = 3 * atr(14)
+if crossover(close, sma(close, 50))
+  buy("Up", stop: close - room)
+if open_profit > 2
+  exit("First half", size: 50)
+if open_profit > 5
+  exit("Half the rest", size: 50)
+```
+
+<ScriptLab example="pyramid" />
 
 ## Reading the result
 
 | Figure | What it is |
 | --- | --- |
-| Net result | What the balance gained or lost over these bars, each trade putting in all of it, after fees and slippage. An open trade counts at the last close |
+| Net result | What the balance gained or lost over these bars, after fees and slippage. An open trade counts at the last close |
 | Holding instead | The same bars, bought at the first open and just held. No costs |
-| Trades | Finished ones |
+| Trades | Finished ones. A part exit counts as one |
 | Won | The part of them that ended above zero after costs |
-| Profit factor | All gains over all losses. Above 1 made money. Empty without a loss |
+| Profit factor | All gains over all losses. Above 1 made money |
 | Worst fall | The deepest drop of the balance from an earlier high, open trades included |
-| Average | The average finished trade |
+| Average | The average finished trade, in percent of what it paid |
 | In a trade | The part of the bars spent holding one |
 
-The line is the balance, bar by bar. Point at it to read a value.
+The line is the balance, bar by bar. Point at it to read a value. **More about the test** opens the rest:
+
+| Figure | What it is |
+| --- | --- |
+| Average win, average loss | With few wins, the wins have to be large, and the other way round |
+| Losses in a row | The longest run. Would you still have followed the rule after it? |
+| Best trade, worst trade | If the net result is mostly one trade, it says little |
+| Fees paid | In percent of the starting balance. Compare it with the net result |
+| Long, short | How many of each |
+| First half, second half | What each half of the bars made. Only one of them positive is a warning |
+| Sharpe, a year | The balance's return over its swings, as if it went on for a year. Not shown on tick charts, or with very few bars |
+
+## One setting, every value
+
+Under **Settings**, **Try a range** runs the whole test at up to 25 values of one setting and shows a bar for each. A switch or a choice is tried at **each** value it has.
+
+<ScriptLab example="ema-cross" side="settings" />
+
+It is there to show how much the result hangs on that number, not to find the best one:
+
+- **Good values next to each other** mean the exact number hardly matters, which is what you want.
+- **One tall bar among short ones** is luck. The next market won't share it.
+- **Watch the number of trades** as you point along. A great result from three trades is no result.
 
 ## What the test can't tell you
 
@@ -68,7 +154,7 @@ It uses real prices and no hindsight, and it is still a guess about the past.
 
 - **It assumes you were filled.** On a thin book, the size you trade moves the price. The slippage setting is one number for every trade; the market's is not.
 - **It sees only the open, high, low and close.** What happened inside a bar is unknown. A stop and a target closer together than a normal bar are decided by the “worse one” rule, not by the market.
-- **It is short.** A few hundred bars of 1h is under two weeks, and all of it may be one trend. Try the other intervals and markets.
+- **It is short.** A few hundred bars of 1h is two or three weeks, and all of it may be one trend. Try the other intervals and markets.
 - **You are part of it.** Every setting you tried and dropped is a test too. After fifty tries, the best one looks good by luck alone.
 
 <Callout type="warn" title="Index bars aren't QRDX fills">
@@ -91,7 +177,12 @@ Each one is another way to fit the past. Two or three is plenty.
 <Step>
 ### Look for a plateau
 
-Move a setting a little each way. If 9 works and 8 and 10 don't, 9 was luck.
+**Try a range** on each of them. If 9 works and 8 and 10 don't, 9 was luck.
+</Step>
+<Step>
+### Look at both halves
+
+Under **More about the test**. A rule that made all its money in one half may only suit that half.
 </Step>
 <Step>
 ### Raise the costs
